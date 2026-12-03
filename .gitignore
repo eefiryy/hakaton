@@ -1,18 +1,6 @@
-
-# Секретные ключи и настройки
 .env
-.env.*
-
-# Виртуальное окружение
 .venv/
-venv/
-
-# Python
 __pycache__/
-*.py[cod]
-
-# Локальная база данных
-*.db
-
-# IDE
-.vscode/
+*.pyc
+data/index/
+data/raw/uploads/
