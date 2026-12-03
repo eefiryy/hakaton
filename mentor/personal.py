@@ -1,10 +1,11 @@
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 import sqlite3
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File
 from pydantic import BaseModel, Field
+from zoneinfo import ZoneInfo
 
 from .config import BASE_DIR
 
@@ -86,6 +87,55 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users(id)
                 ON DELETE CASCADE
         );
+
+        CREATE TABLE IF NOT EXISTS schedule_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            subject TEXT NOT NULL,
+            lesson_type TEXT DEFAULT 'Лекция',
+            weekday INTEGER NOT NULL,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            room TEXT,
+            teacher TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+                ON DELETE CASCADE
+        );
+    """)
+
+        # Миграция таблицы расписания для импорта календарей
+    columns = {
+        row["name"]
+        for row in connection.execute(
+            "PRAGMA table_info(schedule_items)"
+        ).fetchall()
+    }
+
+    if "event_date" not in columns:
+        connection.execute(
+            "ALTER TABLE schedule_items ADD COLUMN event_date TEXT"
+        )
+
+    if "source" not in columns:
+        connection.execute(
+            "ALTER TABLE schedule_items ADD COLUMN source TEXT DEFAULT 'manual'"
+        )
+
+    if "external_uid" not in columns:
+        connection.execute(
+            "ALTER TABLE schedule_items ADD COLUMN external_uid TEXT"
+        )
+
+    if "timezone" not in columns:
+        connection.execute(
+            "ALTER TABLE schedule_items ADD COLUMN timezone TEXT DEFAULT 'Asia/Yekaterinburg'"
+        )
+
+    connection.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_schedule_external_uid
+        ON schedule_items(user_id, external_uid)
+        WHERE external_uid IS NOT NULL
     """)
 
     connection.commit()
@@ -93,6 +143,166 @@ def init_db():
 
 
 init_db()
+
+def unfold_ics_lines(content: str) -> list[str]:
+    """Объединяет строки, перенесённые по правилам ICS."""
+    result = []
+
+    for line in content.splitlines():
+        if line.startswith((" ", "\t")) and result:
+            result[-1] += line[1:]
+        else:
+            result.append(line)
+
+    return result
+
+
+def unescape_ics(value: str) -> str:
+    """Убирает экранирование значений ICS."""
+    return (
+        value
+        .replace("\\n", "\n")
+        .replace("\\N", "\n")
+        .replace("\\,", ",")
+        .replace("\\;", ";")
+        .replace("\\\\", "\\")
+    )
+
+
+def parse_ics_datetime(value: str, tzid: str | None = None):
+    """Преобразует дату и время ICS в локальное время события."""
+    value = value.strip()
+
+    if value.endswith("Z"):
+        value = value[:-1]
+        tz = timezone.utc
+    else:
+        try:
+            tz = ZoneInfo(tzid or "Asia/Yekaterinburg")
+        except Exception:
+            if tzid == "Asia/Yekaterinburg" or not tzid:
+                tz = timezone(
+                    timedelta(hours=5),
+                    name="Asia/Yekaterinburg"
+                )
+            else:
+                tz = timezone.utc
+
+    if "T" not in value:
+        return datetime.strptime(value, "%Y%m%d").replace(tzinfo=tz)
+
+    fmt = "%Y%m%dT%H%M%S" if len(value) >= 15 else "%Y%m%dT%H%M"
+    return datetime.strptime(value, fmt).replace(tzinfo=tz)
+
+def parse_ics(content: str) -> list[dict]:
+    """Разбирает события из календаря ICS."""
+    lines = unfold_ics_lines(content)
+    events = []
+    current_event = None
+
+    for line in lines:
+        line = line.strip()
+
+        if line == "BEGIN:VEVENT":
+            current_event = {}
+            continue
+
+        if line == "END:VEVENT":
+            if current_event:
+                events.append(current_event)
+            current_event = None
+            continue
+
+        if current_event is None or ":" not in line:
+            continue
+
+        property_name, value = line.split(":", 1)
+        parts = property_name.split(";")
+        key = parts[0].upper()
+
+        params = {}
+        for part in parts[1:]:
+            if "=" in part:
+                param_key, param_value = part.split("=", 1)
+                params[param_key.upper()] = param_value
+
+        value = unescape_ics(value)
+
+        if key == "CATEGORIES":
+            current_event.setdefault("CATEGORIES", []).append(value)
+        else:
+            current_event[key] = {
+                "value": value,
+                "params": params
+            }
+
+    parsed_events = []
+
+    for event in events:
+        try:
+            summary = event.get("SUMMARY", {}).get("value", "")
+            categories = event.get("CATEGORIES", [])
+
+            summary_parts = [part.strip() for part in summary.split("/")]
+
+            subject = (
+                categories[1]
+                if len(categories) > 1 and categories[1]
+                else summary_parts[0]
+            )
+
+            lesson_type = (
+                categories[0]
+                if categories and categories[0]
+                else summary_parts[1] if len(summary_parts) > 1 else None
+            )
+
+            start_data = event["DTSTART"]
+            end_data = event["DTEND"]
+
+            start = parse_ics_datetime(
+                start_data["value"],
+                start_data["params"].get("TZID")
+            )
+            end = parse_ics_datetime(
+                end_data["value"],
+                end_data["params"].get("TZID")
+            )
+
+            description = event.get("DESCRIPTION", {}).get("value", "")
+            teacher = None
+
+            for description_line in description.splitlines():
+                if description_line.startswith("Преподаватель:"):
+                    teacher = description_line.split(":", 1)[1].strip()
+                    break
+
+            location = event.get("LOCATION", {}).get("value", "")
+            room = (
+                location
+                if location and not location.startswith("http")
+                and location != "Не определено"
+                else None
+            )
+
+            parsed_events.append({
+                "external_uid": event.get("UID", {}).get("value"),
+                "subject": subject,
+                "lesson_type": lesson_type,
+                "event_date": start.strftime("%Y-%m-%d"),
+                "weekday": start.weekday(),
+                "start_time": start.strftime("%H:%M"),
+                "end_time": end.strftime("%H:%M"),
+                "timezone": str(start.tzinfo),
+                "room": room,
+                "teacher": teacher,
+            })
+
+        except Exception as error:
+            print(f"Ошибка разбора события: {error}")
+            continue
+
+    return parsed_events
 
 
 def serialize(row):
@@ -145,6 +355,28 @@ class TaskUpdate(BaseModel):
     priority: int | None = Field(default=None, ge=1, le=3)
     status: str | None = None
 
+class ScheduleCreate(BaseModel):
+    subject: str = Field(min_length=1, max_length=150)
+    lesson_type: str = "Лекция"
+    weekday: int = Field(ge=0, le=6)
+    start_time: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    end_time: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    room: str | None = None
+    teacher: str | None = None
+
+
+class ScheduleUpdate(BaseModel):
+    subject: str | None = Field(default=None, min_length=1, max_length=150)
+    lesson_type: str | None = None
+    weekday: int | None = Field(default=None, ge=0, le=6)
+    start_time: str | None = Field(
+        default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$"
+    )
+    end_time: str | None = Field(
+        default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$"
+    )
+    room: str | None = None
+    teacher: str | None = None
 
 # -------------------------
 # USERS
@@ -567,3 +799,325 @@ def get_progress(user_id: int):
             if total else 0,
         "achievements": [serialize(a) for a in achievements]
     }
+
+
+# -------------------------
+# PERSONAL SCHEDULE
+# -------------------------
+
+@router.post("/users/{user_id}/schedule")
+def create_schedule_item(user_id: int, data: ScheduleCreate):
+    if data.start_time >= data.end_time:
+        raise HTTPException(400, "Время окончания должно быть позже начала")
+
+    connection = get_db()
+    check_user(connection, user_id)
+
+    cursor = connection.execute("""
+        INSERT INTO schedule_items
+        (user_id, subject, lesson_type, weekday,
+         start_time, end_time, room, teacher, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        user_id,
+        data.subject,
+        data.lesson_type,
+        data.weekday,
+        data.start_time,
+        data.end_time,
+        data.room,
+        data.teacher,
+        datetime.now().isoformat()
+    ))
+
+    connection.commit()
+
+    item = connection.execute(
+        "SELECT * FROM schedule_items WHERE id = ?",
+        (cursor.lastrowid,)
+    ).fetchone()
+
+    connection.close()
+    return serialize(item)
+
+
+@router.get("/users/{user_id}/schedule")
+def get_schedule(user_id: int):
+    connection = get_db()
+    check_user(connection, user_id)
+
+    items = connection.execute("""
+        SELECT * FROM schedule_items
+        WHERE user_id = ?
+        ORDER BY weekday, start_time
+    """, (user_id,)).fetchall()
+
+    connection.close()
+    return {"items": [serialize(item) for item in items]}
+
+
+@router.patch("/users/{user_id}/schedule/{item_id}")
+def update_schedule_item(
+    user_id: int,
+    item_id: int,
+    data: ScheduleUpdate
+):
+    updates = data.dict(exclude_unset=True)
+
+    if not updates:
+        raise HTTPException(400, "Нет данных для обновления")
+
+    connection = get_db()
+    check_user(connection, user_id)
+
+    item = connection.execute("""
+        SELECT * FROM schedule_items
+        WHERE id = ? AND user_id = ?
+    """, (item_id, user_id)).fetchone()
+
+    if not item:
+        connection.close()
+        raise HTTPException(404, "Занятие не найдено")
+
+    start_time = updates.get("start_time", item["start_time"])
+    end_time = updates.get("end_time", item["end_time"])
+
+    if start_time >= end_time:
+        connection.close()
+        raise HTTPException(400, "Время окончания должно быть позже начала")
+
+    fields = ", ".join(f"{key} = ?" for key in updates)
+    values = list(updates.values()) + [item_id, user_id]
+
+    connection.execute(
+        f"UPDATE schedule_items SET {fields} WHERE id = ? AND user_id = ?",
+        values
+    )
+
+    connection.commit()
+
+    result = connection.execute(
+        "SELECT * FROM schedule_items WHERE id = ?",
+        (item_id,)
+    ).fetchone()
+
+    connection.close()
+    return serialize(result)
+
+
+@router.delete("/users/{user_id}/schedule/{item_id}")
+def delete_schedule_item(user_id: int, item_id: int):
+    connection = get_db()
+    check_user(connection, user_id)
+
+    cursor = connection.execute("""
+        DELETE FROM schedule_items
+        WHERE id = ? AND user_id = ?
+    """, (item_id, user_id))
+
+    connection.commit()
+    connection.close()
+
+    if cursor.rowcount == 0:
+        raise HTTPException(404, "Занятие не найдено")
+
+    return {"ok": True}
+
+
+def get_student_context(user_id: int) -> str | None:
+    """Собирает персональные данные студента для ИИ-наставника."""
+    connection = get_db()
+
+    try:
+        user = connection.execute(
+            "SELECT * FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+
+        if not user:
+            return None
+
+        goals = connection.execute("""
+            SELECT title, description, target_date, priority
+            FROM goals
+            WHERE user_id = ? AND status = 'active'
+            ORDER BY priority DESC
+        """, (user_id,)).fetchall()
+
+        tasks = connection.execute("""
+            SELECT title, description, due_date, planned_minutes, priority
+            FROM tasks
+            WHERE user_id = ? AND status != 'completed'
+            ORDER BY due_date ASC
+            LIMIT 15
+        """, (user_id,)).fetchall()
+
+        completed = connection.execute("""
+            SELECT COUNT(*) FROM tasks
+            WHERE user_id = ? AND status = 'completed'
+        """, (user_id,)).fetchone()[0]
+
+        context = [
+            f"Имя: {user['display_name']}",
+            f"Университет: {user['university']}",
+            f"Специальность: {user['specialty'] or 'не указана'}",
+            f"Курс: {user['study_year']}",
+            f"Уровень: {user['xp'] // 100 + 1}",
+            f"Опыт: {user['xp']} XP",
+            f"Выполнено задач: {completed}",
+            "",
+            "Активные цели:"
+        ]
+
+        context.extend(
+            f"- {g['title']}: {g['description'] or 'без описания'} "
+            f"(срок: {g['target_date'] or 'не указан'})"
+            for g in goals
+        )
+
+        context.append("\nПредстоящие задачи:")
+
+        context.extend(
+            f"- {t['title']} (срок: {t['due_date'] or 'не указан'}, "
+            f"план: {t['planned_minutes']} минут)"
+            for t in tasks
+        )
+
+        return "\n".join(context)
+
+    finally:
+        connection.close()
+
+
+
+@router.post("/users/{user_id}/schedule/import")
+async def import_schedule(user_id: int, file: UploadFile = File(...)):
+    if not file.filename or not file.filename.lower().endswith(".ics"):
+        raise HTTPException(400, "Загрузите файл с расширением .ics")
+
+    content = await file.read()
+
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(400, "Размер файла не должен превышать 5 МБ")
+
+    try:
+        calendar_text = content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(400, "Не удалось прочитать файл. Используйте UTF-8.")
+
+    events = parse_ics(calendar_text)
+
+    if not events:
+        raise HTTPException(400, "В файле не найдено корректных событий.")
+
+    connection = get_db()
+
+    try:
+        check_user(connection, user_id)
+
+        imported = 0
+        updated = 0
+
+        for event in events:
+            existing = None
+
+            if event["external_uid"]:
+                existing = connection.execute(
+                    """
+                    SELECT id FROM schedule_items
+                    WHERE user_id = ? AND external_uid = ?
+                    """,
+                    (user_id, event["external_uid"])
+                ).fetchone()
+
+            if existing:
+                connection.execute(
+                    """
+                    UPDATE schedule_items
+                    SET subject = ?,
+                        lesson_type = ?,
+                        weekday = ?,
+                        start_time = ?,
+                        end_time = ?,
+                        room = ?,
+                        teacher = ?,
+                        event_date = ?,
+                        timezone = ?
+                    WHERE id = ? AND user_id = ?
+                    """,
+                    (
+                        event["subject"],
+                        event["lesson_type"],
+                        event["weekday"],
+                        event["start_time"],
+                        event["end_time"],
+                        event["room"],
+                        event["teacher"],
+                        event["event_date"],
+                        event["timezone"],
+                        existing["id"],
+                        user_id
+                    )
+                )
+                updated += 1
+
+            else:
+                connection.execute(
+                    """
+                    INSERT INTO schedule_items (
+                        user_id,
+                        subject,
+                        lesson_type,
+                        weekday,
+                        start_time,
+                        end_time,
+                        room,
+                        teacher,
+                        event_date,
+                        source,
+                        external_uid,
+                        timezone,
+                        created_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ics', ?, ?, ?)
+                    """,
+                    (
+                        user_id,
+                        event["subject"],
+                        event["lesson_type"],
+                        event["weekday"],
+                        event["start_time"],
+                        event["end_time"],
+                        event["room"],
+                        event["teacher"],
+                        event["event_date"],
+                        event["external_uid"],
+                        event["timezone"],
+                        datetime.now().isoformat()
+                    )
+                )
+                imported += 1
+
+        connection.commit()
+
+        return {
+            "ok": True,
+            "message": "Расписание успешно импортировано",
+            "imported": imported,
+            "updated": updated,
+            "total": len(events)
+        }
+
+    except HTTPException:
+        connection.rollback()
+        raise
+
+    except Exception as error:
+        connection.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Ошибка импорта: {type(error).__name__}: {error}"
+        )
+
+    finally:
+        connection.close()

@@ -373,6 +373,7 @@ class RAGService:
         question: str,
         k: int | None = None,
         discipline: str | None = None,
+        student_context: str | None = None,
     ) -> Answer:
         started = time.perf_counter()
         question = (question or "").strip()
@@ -416,7 +417,14 @@ class RAGService:
                 {"role": "system", "content": SYSTEM_ANSWER},
                 {
                     "role": "user",
-                    "content": USER_ANSWER.format(question=question, context=context),
+                    "content": (
+                        USER_ANSWER.format(question=question, context=context)
+                        + (
+                            f"\n\nПерсональный контекст студента:\n{student_context}"
+                            if student_context
+                            else ""
+                        )
+                    ),
                 },
             ]
             try:
