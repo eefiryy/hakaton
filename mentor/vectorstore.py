@@ -314,7 +314,21 @@ class _FileStore(VectorStore):
 
     @abstractmethod
     def _rebuild(self) -> None:
-        ...
+        import faiss
+
+        self.path.mkdir(parents=True, exist_ok=True)
+
+        if self.vectors.size == 0:
+            self.index = None
+            if self.index_path.exists():
+                self.index_path.unlink()
+            return
+
+        self.index = faiss.IndexFlatIP(int(self.vectors.shape[1]))
+        self.index.add(np.ascontiguousarray(self.vectors, dtype=np.float32))
+
+        self.index_path.parent.mkdir(parents=True, exist_ok=True)
+        faiss.write_index(self.index, str(self.index_path))
 
 
 class NumpyStore(_FileStore):
@@ -344,6 +358,7 @@ class FaissStore(_FileStore):
     def __init__(self, path: Path):
         self.index = None
         super().__init__(path)
+        self.index_path.parent.mkdir(parents=True, exist_ok=True)
 
     @property
     def index_path(self) -> Path:
@@ -359,6 +374,7 @@ class FaissStore(_FileStore):
             return
         self.index = faiss.IndexFlatIP(int(self.vectors.shape[1]))
         self.index.add(np.ascontiguousarray(self.vectors, dtype=np.float32))
+        self.index_path.parent.mkdir(parents=True, exist_ok=True)
         faiss.write_index(self.index, str(self.index_path))
 
     def search(

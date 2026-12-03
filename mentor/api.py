@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
+from .personal import router as personal_router, get_student_context
 
 from .config import BASE_DIR, get_settings
 from .rag import RAGService
@@ -34,6 +35,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(personal_router)
 _service: RAGService | None = None
 _service_lock = threading.Lock()
 
@@ -55,6 +57,7 @@ class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
     discipline: Optional[str] = Field(None, max_length=300)
     k: Optional[int] = Field(None, ge=1, le=20)
+    user_id: Optional[int] = Field(None, ge=1)
 
 
 class PlanRequest(BaseModel):
@@ -123,12 +126,29 @@ def documents() -> dict:
 @app.post("/api/ask")
 def ask(request: AskRequest) -> dict:
     try:
+        student_context = None
+
+        if request.user_id is not None:
+            student_context = get_student_context(request.user_id)
+
+            if student_context is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Пользователь не найден"
+                )
+
         answer = get_service().ask(
-            request.question, k=request.k, discipline=request.discipline
+            question=request.question,
+            k=request.k,
+            discipline=request.discipline,
+            student_context=student_context,
         )
         return answer.to_dict()
+
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except HTTPException:
+        raise
     except Exception as exc:
         logger.exception("ask failed")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
