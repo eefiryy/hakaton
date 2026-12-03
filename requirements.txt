@@ -14,3 +14,25 @@ fpdf2>=2.7
 
 # Опционально: альтернативное векторное хранилище.
 # Установите отдельно, если нужен FAISS: pip install faiss-cpu
+
+# Ядро RAG и веб-интерфейса
+
+faiss-cpu
+numpy>=1.26
+pypdf>=4.0
+python-docx>=1.1
+sentence-transformers>=3.0
+chromadb>=0.5
+
+# Backend
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+
+# CLI и валидация
+typer>=0.12
+rich>=13.7
+pydantic>=2.6
+
+# Работа с PDF-отчётами
+fpdf2>=2.7
