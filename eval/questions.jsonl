@@ -1,0 +1,20 @@
+{"id": "q01", "type": "fact", "question": "Сколько лабораторных работ предусмотрено по алгоритмам и структурам данных?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["8", "лабораторных"], "should_refuse": false}
+{"id": "q02", "type": "fact", "question": "Когда проходят консультации по алгоритмам и структурам данных?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["среда", "16:00"], "should_refuse": false}
+{"id": "q03", "type": "fact", "question": "Какой минимальный порог баллов для удовлетворительной оценки по алгоритмам?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["60"], "should_refuse": false}
+{"id": "q04", "type": "fact", "question": "Какие темы изучаются на 10–11 неделе курса алгоритмов?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["кучи", "приоритетные"], "should_refuse": false}
+{"id": "q05", "type": "fact", "question": "Кто автор учебника «Алгоритмы: построение и анализ»?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["кормен"], "should_refuse": false}
+{"id": "q06", "type": "fact", "question": "Сколько баллов можно получить за проект по искусственному интеллекту?", "expected_sources": ["ai_intro.pdf"], "expected_keywords": ["30"], "should_refuse": false}
+{"id": "q07", "type": "fact", "question": "На какой неделе защита проекта по искусственному интеллекту?", "expected_sources": ["ai_intro.pdf"], "expected_keywords": ["15"], "should_refuse": false}
+{"id": "q08", "type": "fact", "question": "Разрешено ли использовать генеративные ИИ-инструменты в курсе по искусственному интеллекту?", "expected_sources": ["ai_intro.pdf"], "expected_keywords": ["разрешено", "указать"], "should_refuse": false}
+{"id": "q09", "type": "fact", "question": "Что произойдёт при пропуске более трёх занятий по алгоритмам?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["собеседован"], "should_refuse": false}
+{"id": "q10", "type": "fact", "question": "Какая форма промежуточной аттестации по искусственному интеллекту?", "expected_sources": ["ai_intro.pdf"], "expected_keywords": ["зачет"], "should_refuse": false}
+{"id": "q11", "type": "multi", "question": "Сколько всего лабораторных работ в двух курсах — по алгоритмам и по искусственному интеллекту?", "expected_sources": ["algorithms.docx", "ai_intro.pdf"], "expected_keywords": ["8", "6"], "should_refuse": false}
+{"id": "q12", "type": "trap", "question": "Обязательно ли сдавать письменный экзамен по искусственному интеллекту?", "expected_sources": ["ai_intro.pdf"], "expected_keywords": ["зачет"], "should_refuse": false}
+{"id": "q13", "type": "refuse", "question": "Сколько стоит обучение в УрФУ?", "expected_sources": [], "expected_keywords": [], "should_refuse": true}
+{"id": "q14", "type": "refuse", "question": "Какая погода будет в Екатеринбурге завтра?", "expected_sources": [], "expected_keywords": [], "should_refuse": true}
+{"id": "q15", "type": "refuse", "question": "Кто декан факультета информационных технологий?", "expected_sources": [], "expected_keywords": [], "should_refuse": true}
+{"id": "q16", "type": "fact", "question": "Можно ли пересдать экзамен по алгоритмам и что для этого нужно?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["пересдач", "деканат"], "should_refuse": false}
+{"id": "q17", "type": "fact", "question": "Сколько часов самостоятельной работы предусмотрено в курсе по искусственному интеллекту?", "expected_sources": ["ai_intro.pdf"], "expected_keywords": ["60"], "should_refuse": false}
+{"id": "q18", "type": "fact", "question": "Что будет при обнаружении плагиата в лабораторной работе по алгоритмам?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["0", "плагиат"], "should_refuse": false}
+{"id": "q19", "type": "fact", "question": "Какая тема идёт после хеш-таблиц в курсе алгоритмов?", "expected_sources": ["algorithms.docx"], "expected_keywords": ["дерев"], "should_refuse": false}
+{"id": "q20", "type": "fact", "question": "На какой неделе проходит зачёт по искусственному интеллекту?", "expected_sources": ["ai_intro.pdf"], "expected_keywords": ["16"], "should_refuse": false}
