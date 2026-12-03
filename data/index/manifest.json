@@ -1,0 +1,7 @@
+{
+  "embedder": "hash:4096",
+  "dim": 4096,
+  "vector_backend": "faiss",
+  "updated_at": "2026-12-03T19:17:05.210708+00:00",
+  "documents": {}
+}

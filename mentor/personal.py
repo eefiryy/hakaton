@@ -776,6 +776,14 @@ def get_progress(user_id: int):
         WHERE user_id = ? AND status = 'completed'
     """, (user_id,)).fetchone()[0]
 
+    schedule = connection.execute("""
+        SELECT *
+        FROM schedule_items
+        WHERE user_id = ?
+        ORDER BY rowid ASC
+        LIMIT 30
+    """, (user_id,)).fetchall()
+
     achievements = connection.execute("""
         SELECT code, title, description, unlocked_at
         FROM achievements
@@ -924,6 +932,7 @@ def delete_schedule_item(user_id: int, item_id: int):
     return {"ok": True}
 
 
+
 def get_student_context(user_id: int) -> str | None:
     """Собирает персональные данные студента для ИИ-наставника."""
     connection = get_db()
@@ -957,6 +966,14 @@ def get_student_context(user_id: int) -> str | None:
             WHERE user_id = ? AND status = 'completed'
         """, (user_id,)).fetchone()[0]
 
+        schedule = connection.execute("""
+            SELECT *
+            FROM schedule_items
+            WHERE user_id = ?
+            ORDER BY rowid ASC
+            LIMIT 30
+        """, (user_id,)).fetchall()
+
         context = [
             f"Имя: {user['display_name']}",
             f"Университет: {user['university']}",
@@ -974,6 +991,40 @@ def get_student_context(user_id: int) -> str | None:
             f"(срок: {g['target_date'] or 'не указан'})"
             for g in goals
         )
+
+        context.append("\nРасписание занятий:")
+
+        if schedule:
+            for item in schedule:
+                keys = item.keys()
+
+                title = next(
+                    (item[k] for k in ("title", "subject", "name") if k in keys and item[k]),
+                    "Занятие"
+                )
+
+                start = next(
+                    (item[k] for k in ("start_at", "starts_at", "start", "start_time") if k in keys and item[k]),
+                    None
+                )
+
+                end = next(
+                    (item[k] for k in ("end_at", "ends_at", "end", "end_time") if k in keys and item[k]),
+                    None
+                )
+
+                date = item["date"] if "date" in keys else None
+                teacher = item["teacher"] if "teacher" in keys else None
+                room = item["room"] if "room" in keys else None
+
+                context.append(
+                    f"- {title}; дата: {date or 'не указана'}; "
+                    f"время: {start or 'не указано'} — {end or 'не указано'}; "
+                    f"преподаватель: {teacher or 'не указан'}; "
+                    f"аудитория: {room or 'не указана'}"
+                )
+        else:
+            context.append("- Расписание пока не добавлено")
 
         context.append("\nПредстоящие задачи:")
 
