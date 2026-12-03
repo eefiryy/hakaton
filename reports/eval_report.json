@@ -1,0 +1,1159 @@
+{
+  "created_at": "2026-12-03 18:49:00",
+  "config": {
+    "embedder": "st:cointegrated/rubert-tiny2",
+    "vector_backend": "chroma",
+    "provider": "extractive",
+    "model": "extractive",
+    "k": 6,
+    "questions": "E:\\yan\\eval\\questions.jsonl"
+  },
+  "summary": {
+    "cases": 20,
+    "answerable_cases": 17,
+    "refusal_cases": 3,
+    "retrieval_hit_rate": 1.0,
+    "mrr": 0.9705882352941176,
+    "source_recall": 1.0,
+    "keyword_recall": 1.0,
+    "keyword_all_rate": 1.0,
+    "citation_presence_rate": 1.0,
+    "citation_validity": 1.0,
+    "citation_source_accuracy": 0.9176470588235294,
+    "refusal_accuracy": 1.0,
+    "answer_score": 0.9894999999999999,
+    "hallucination_flags": 0,
+    "avg_elapsed_ms": 26.35
+  },
+  "by_type": [
+    {
+      "type": "fact",
+      "cases": 15,
+      "score": 0.988,
+      "retrieval_hit_rate": 1.0,
+      "refusal_accuracy": 1.0
+    },
+    {
+      "type": "multi",
+      "cases": 1,
+      "score": 1.0,
+      "retrieval_hit_rate": 1.0,
+      "refusal_accuracy": 1.0
+    },
+    {
+      "type": "refuse",
+      "cases": 3,
+      "score": 1.0,
+      "retrieval_hit_rate": null,
+      "refusal_accuracy": 1.0
+    },
+    {
+      "type": "trap",
+      "cases": 1,
+      "score": 0.97,
+      "retrieval_hit_rate": 1.0,
+      "refusal_accuracy": 1.0
+    }
+  ],
+  "rows": [
+    {
+      "id": "q01",
+      "type": "fact",
+      "question": "Сколько лабораторных работ предусмотрено по алгоритмам и структурам данных?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Дисциплина: Алгоритмы и структуры данных Код дисциплины: Б1.О.12 Направление подготовки: 09.03.01 Информатика и вычислительная техника Курс: 1, семестр: 2. [4]\n• Цель дисциплины — сформировать практические навыки выбора и реализации базовых структур данных и алгоритмов, а также оценки их вычислительной сложности. [2]\n• Задачи дисциплины: изучить основные структуры данных; освоить методы анализа сложности; научиться применять алгоритмы для решения прикладных задач и писать эффективный код. [2]\n• В курсе предусмотрено 8 лабораторных работ. [1]\n• Каждая лабораторная работа оценивается в 5 баллов. [1]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 46,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "8",
+        "лабораторных"
+      ],
+      "matched_keywords": [
+        "8",
+        "лабораторных"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "valid_citations": [
+        4,
+        2,
+        2,
+        1,
+        1
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.7043,
+      "coverage": 0.429
+    },
+    {
+      "id": "q02",
+      "type": "fact",
+      "question": "Когда проходят консультации по алгоритмам и структурам данных?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Консультации проводятся по средам в 16:00 в аудитории 412. [3]\n• Цель дисциплины — сформировать практические навыки выбора и реализации базовых структур данных и алгоритмов, а также оценки их вычислительной сложности. [1]\n• Задачи дисциплины: изучить основные структуры данных; освоить методы анализа сложности; научиться применять алгоритмы для решения прикладных задач и писать эффективный код. [1]\n• Дисциплина: Алгоритмы и структуры данных Код дисциплины: Б1.О.12 Направление подготовки: 09.03.01 Информатика и вычислительная техника Курс: 1, семестр: 2. [2]\n• Дисциплина «Алгоритмы и структуры данных» читается на первом курсе во втором семестре. [3]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 27,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "среда",
+        "16:00"
+      ],
+      "matched_keywords": [
+        "среда",
+        "16:00"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        3,
+        1,
+        1,
+        2,
+        3
+      ],
+      "valid_citations": [
+        3,
+        1,
+        1,
+        2,
+        3
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.6792,
+      "coverage": 0.6
+    },
+    {
+      "id": "q03",
+      "type": "fact",
+      "question": "Какой минимальный порог баллов для удовлетворительной оценки по алгоритмам?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Минимальный порог для оценки «удовлетворительно» — 60 баллов. [1]\n• Минимальный порог — 60 баллов. [2]\n• Оценка «хорошо» — от 75 баллов, «отлично» — от 90 баллов. [1]\n• Максимум за семестр — 100 баллов: 40 баллов за 8 лабораторных работ, 20 баллов за две контрольные работы и 40 баллов за экзамен. [1]\n• Форма контроля | Максимум баллов 6 лабораторных работ | 30 Командный проект | 30 Активность | 20 Итоговое тестирование | 20 [2]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 28,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "60"
+      ],
+      "matched_keywords": [
+        "60"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "valid_citations": [
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 0.6,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 0.94,
+      "confident": true,
+      "top_dense": 0.6237,
+      "coverage": 0.833
+    },
+    {
+      "id": "q04",
+      "type": "fact",
+      "question": "Какие темы изучаются на 10–11 неделе курса алгоритмов?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Неделя 10–11. Кучи и приоритетные очереди: двоичная куча, пирамидальная сортировка, задачи на k ближайших элементов. [3]\n• Неделя 10–11. Нейронные сети: перцептрон, обратное распространение, свёрточные сети. [4]\n• Неделя 1–2. Введение в анализ алгоритмов: асимптотическая сложность, O-нотация, рекуррентные соотношения. [3]\n• Неделя 12–13. Графы: представление графов, обход в ширину и глубину, алгоритм Дейкстры, топологическая сортировка. [3]\n• Неделя 3–4. Поиск в пространстве состояний: BFS, DFS, алгоритм A*, эвристики. [4]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 28,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 0.5,
+      "expected_keywords": [
+        "кучи",
+        "приоритетные"
+      ],
+      "matched_keywords": [
+        "кучи",
+        "приоритетные"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        3,
+        4,
+        3,
+        3,
+        4
+      ],
+      "valid_citations": [
+        3,
+        4,
+        3,
+        3,
+        4
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 0.6,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 0.94,
+      "confident": true,
+      "top_dense": 0.6458,
+      "coverage": 0.25
+    },
+    {
+      "id": "q05",
+      "type": "fact",
+      "question": "Кто автор учебника «Алгоритмы: построение и анализ»?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Кормен Т., Лейзерсон Ч., Ривест Р., Штайн К. Алгоритмы: построение и анализ. — М.: Вильямс, 2019. [2]\n• Задачи дисциплины: изучить основные структуры данных; освоить методы анализа сложности; научиться применять алгоритмы для решения прикладных задач и писать эффективный код. [1]\n• Неделя 1–2. Введение в анализ алгоритмов: асимптотическая сложность, O-нотация, рекуррентные соотношения. [4]\n• Цель дисциплины — сформировать практические навыки выбора и реализации базовых структур данных и алгоритмов, а также оценки их вычислительной сложности. [1]\n• Седжвик Р. Фундаментальные алгоритмы на C++. — М.: Диалектика, 2020. [2]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 25,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "кормен"
+      ],
+      "matched_keywords": [
+        "кормен"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        2,
+        1,
+        4,
+        1,
+        2
+      ],
+      "valid_citations": [
+        2,
+        1,
+        4,
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.716,
+      "coverage": 0.4
+    },
+    {
+      "id": "q06",
+      "type": "fact",
+      "question": "Сколько баллов можно получить за проект по искусственному интеллекту?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Форма контроля | Максимум баллов 6 лабораторных работ | 30 Командный проект | 30 Активность | 20 Итоговое тестирование | 20 [4]\n• Рассел С., Норвиг П. Искусственный интеллект: современный подход. — М.: Вильямс, 2021. [6]\n• Пропуск защиты проекта без уважительной причины означает потерю баллов за проект; перенос возможен по согласованию с преподавателем. [3]\n• Минимальный порог — 60 баллов. [4]\n• Не является официальной рабочей программой УрФУ и создан только для проверки проекта «ИИ-наставник». [1]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 23,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [
+        "ai_intro.pdf"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "30"
+      ],
+      "matched_keywords": [
+        "30"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        4,
+        6,
+        3,
+        4,
+        1
+      ],
+      "valid_citations": [
+        4,
+        6,
+        3,
+        4,
+        1
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.6502,
+      "coverage": 0.167
+    },
+    {
+      "id": "q07",
+      "type": "fact",
+      "question": "На какой неделе защита проекта по искусственному интеллекту?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Защита проекта проходит на 15 неделе. [1]\n• Неделя 1–2. История и философия искусственного интеллекта, основные направления и области применения. [2]\n• Неделя 14–15. Командный проект: разработка прототипа ИИ-сервиса и подготовка защиты. [2]\n• Тема согласуется с преподавателем до конца 8 недели. [1]\n• Оценка и контроль Промежуточная аттестация — зачёт на 16 неделе. [1]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 28,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [
+        "ai_intro.pdf"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "15"
+      ],
+      "matched_keywords": [
+        "15"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "valid_citations": [
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.591,
+      "coverage": 0.6
+    },
+    {
+      "id": "q08",
+      "type": "fact",
+      "question": "Разрешено ли использовать генеративные ИИ-инструменты в курсе по искусственному интеллекту?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Использование генеративных ИИ-инструментов разрешено для подготовки идей, поиска литературы и редактирования текста. [3]\n• При использовании ИИ студент обязан указать инструмент и характер помощи в отчёте. [3]\n• Рассел С., Норвиг П. Искусственный интеллект: современный подход. — М.: Вильямс, 2021. [5]\n• Введение в искусственный интеллект Дисциплина: Введение в искусственный интеллект Код дисциплины: Б1.В.08 Направление подготовки: 09.03.02 Информационные системы и технологии Курс: 2, семестр: 3. [6]\n• Не является официальной рабочей программой УрФУ и создан только для проверки проекта «ИИ-наставник». [1]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 23,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [
+        "ai_intro.pdf"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "разрешено",
+        "указать"
+      ],
+      "matched_keywords": [
+        "разрешено",
+        "указать"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        3,
+        3,
+        5,
+        6,
+        1
+      ],
+      "valid_citations": [
+        3,
+        3,
+        5,
+        6,
+        1
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.7277,
+      "coverage": 0.125
+    },
+    {
+      "id": "q09",
+      "type": "fact",
+      "question": "Что произойдёт при пропуске более трёх занятий по алгоритмам?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Пропуск более трёх занятий без уважительной причины требует собеседования с преподавателем. [1]\n• Отчёт сдаётся до конца недели, на которой выдана работа; защита проходит на следующем занятии. [2]\n• Кормен Т., Лейзерсон Ч., Ривест Р., Штайн К. Алгоритмы: построение и анализ. — М.: Вильямс, 2019. [3]\n• Седжвик Р. Фундаментальные алгоритмы на C++. — М.: Диалектика, 2020. [3]\n• Неделя 1–2. Введение в анализ алгоритмов: асимптотическая сложность, O-нотация, рекуррентные соотношения. [4]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 27,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "собеседован"
+      ],
+      "matched_keywords": [
+        "собеседован"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        1,
+        2,
+        3,
+        3,
+        4
+      ],
+      "valid_citations": [
+        1,
+        2,
+        3,
+        3,
+        4
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.7038,
+      "coverage": 0.6
+    },
+    {
+      "id": "q10",
+      "type": "fact",
+      "question": "Какая форма промежуточной аттестации по искусственному интеллекту?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Общая трудоёмкость: 3 зачётные единицы, 108 часов. [5]\n• Рассел С., Норвиг П. Искусственный интеллект: современный подход. — М.: Вильямс, 2021. [4]\n• Введение в искусственный интеллект Дисциплина: Введение в искусственный интеллект Код дисциплины: Б1.В.08 Направление подготовки: 09.03.02 Информационные системы и технологии Курс: 2, семестр: 3. [5]\n• Форма контроля | Максимум баллов 6 лабораторных работ | 30 Командный проект | 30 Активность | 20 Итоговое тестирование | 20 [2]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 23,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [
+        "ai_intro.pdf"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "зачет"
+      ],
+      "matched_keywords": [
+        "зачет"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        5,
+        4,
+        5,
+        2
+      ],
+      "valid_citations": [
+        5,
+        4,
+        5,
+        2
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.69,
+      "coverage": 0.0
+    },
+    {
+      "id": "q11",
+      "type": "multi",
+      "question": "Сколько всего лабораторных работ в двух курсах — по алгоритмам и по искусственному интеллекту?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Общая трудоёмкость — 3 зачётные единицы, 108 часов: 24 часа лекций, 24 часа лабораторных работ и 60 часов самостоятельной работы. [1]\n• В курсе предусмотрено 8 лабораторных работ. [3]\n• Каждая лабораторная работа оценивается в 5 баллов. [3]\n• Форма контроля | Максимум баллов 6 лабораторных работ | 30 Командный проект | 30 Активность | 20 Итоговое тестирование | 20 [5]\n• При обнаружении плагиата работа аннулируется, студент получает 0 баллов. [6]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 24,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx",
+        "ai_intro.pdf"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "8",
+        "6"
+      ],
+      "matched_keywords": [
+        "8",
+        "6"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        1,
+        3,
+        3,
+        5,
+        6
+      ],
+      "valid_citations": [
+        1,
+        3,
+        3,
+        5,
+        6
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.6887,
+      "coverage": 0.5
+    },
+    {
+      "id": "q12",
+      "type": "trap",
+      "question": "Обязательно ли сдавать письменный экзамен по искусственному интеллекту?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Пересдача экзамена возможна в дополнительные сроки по направлению деканата. [6]\n• Общая трудоёмкость — 3 зачётные единицы, 108 часов: 24 часа лекций, 24 часа лабораторных работ и 60 часов самостоятельной работы. [4]\n• Дисциплина «Введение в искусственный интеллект» читается на втором курсе в третьем семестре. [4]\n• Рассел С., Норвиг П. Искусственный интеллект: современный подход. — М.: Вильямс, 2021. [5]\n• При использовании ИИ студент обязан указать инструмент и характер помощи в отчёте. [3]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 22,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "ai_intro.pdf"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "зачет"
+      ],
+      "matched_keywords": [
+        "зачет"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        6,
+        4,
+        4,
+        5,
+        3
+      ],
+      "valid_citations": [
+        6,
+        4,
+        4,
+        5,
+        3
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 0.8,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 0.97,
+      "confident": true,
+      "top_dense": 0.6566,
+      "coverage": 0.0
+    },
+    {
+      "id": "q13",
+      "type": "refuse",
+      "question": "Сколько стоит обучение в УрФУ?",
+      "should_refuse": true,
+      "answer": "В загруженных документах нет ответа на этот вопрос.",
+      "refused": true,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 22,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "algorithms.docx",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [],
+      "retrieval_hit": false,
+      "source_recall": 0.0,
+      "mrr": 0.0,
+      "expected_keywords": [],
+      "matched_keywords": [],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [],
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_presence": false,
+      "citation_validity": null,
+      "citation_source_ok": null,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": false,
+      "top_dense": 0.5509,
+      "coverage": 0.25
+    },
+    {
+      "id": "q14",
+      "type": "refuse",
+      "question": "Какая погода будет в Екатеринбурге завтра?",
+      "should_refuse": true,
+      "answer": "В загруженных документах нет ответа на этот вопрос.",
+      "refused": true,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 20,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [],
+      "retrieval_hit": false,
+      "source_recall": 0.0,
+      "mrr": 0.0,
+      "expected_keywords": [],
+      "matched_keywords": [],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [],
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_presence": false,
+      "citation_validity": null,
+      "citation_source_ok": null,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": false,
+      "top_dense": 0.3763,
+      "coverage": 0.0
+    },
+    {
+      "id": "q15",
+      "type": "refuse",
+      "question": "Кто декан факультета информационных технологий?",
+      "should_refuse": true,
+      "answer": "В загруженных документах нет ответа на этот вопрос.",
+      "refused": true,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 21,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [],
+      "retrieval_hit": false,
+      "source_recall": 0.0,
+      "mrr": 0.0,
+      "expected_keywords": [],
+      "matched_keywords": [],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [],
+      "valid_citations": [],
+      "invalid_citations": [],
+      "citation_presence": false,
+      "citation_validity": null,
+      "citation_source_ok": null,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": false,
+      "top_dense": 0.6109,
+      "coverage": 0.5
+    },
+    {
+      "id": "q16",
+      "type": "fact",
+      "question": "Можно ли пересдать экзамен по алгоритмам и что для этого нужно?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Пересдача экзамена возможна в дополнительные сроки по направлению деканата. [1]\n• Промежуточная аттестация — экзамен во втором семестре. [2]\n• Экзамен письменный, длится 90 минут. [2]\n• Максимум за семестр — 100 баллов: 40 баллов за 8 лабораторных работ, 20 баллов за две контрольные работы и 40 баллов за экзамен. [2]\n• Отдельного устного экзамена нет: зачёт выставляется по сумме баллов. [6]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 29,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "пересдач",
+        "деканат"
+      ],
+      "matched_keywords": [
+        "пересдач",
+        "деканат"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        1,
+        2,
+        2,
+        2,
+        6
+      ],
+      "valid_citations": [
+        1,
+        2,
+        2,
+        2,
+        6
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 0.8,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 0.97,
+      "confident": true,
+      "top_dense": 0.6626,
+      "coverage": 0.333
+    },
+    {
+      "id": "q17",
+      "type": "fact",
+      "question": "Сколько часов самостоятельной работы предусмотрено в курсе по искусственному интеллекту?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Общая трудоёмкость — 3 зачётные единицы, 108 часов: 24 часа лекций, 24 часа лабораторных работ и 60 часов самостоятельной работы. [1]\n• Общая трудоёмкость — 4 зачётные единицы, 144 академических часа: 32 часа лекций, 32 часа лабораторных работ и 80 часов самостоятельной работы. [2]\n• Введение в искусственный интеллект Дисциплина: Введение в искусственный интеллект Код дисциплины: Б1.В.08 Направление подготовки: 09.03.02 Информационные системы и технологии Курс: 2, семестр: 3. [5]\n• Лабораторные работы В курсе предусмотрено 6 лабораторных работ, каждая оценивается в 5 баллов. [6]\n• Дисциплина «Введение в искусственный интеллект» читается на втором курсе в третьем семестре. [1]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 30,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf"
+      ],
+      "expected_sources": [
+        "ai_intro.pdf"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "60"
+      ],
+      "matched_keywords": [
+        "60"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        1,
+        2,
+        5,
+        6,
+        1
+      ],
+      "valid_citations": [
+        1,
+        2,
+        5,
+        6,
+        1
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 0.8,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 0.97,
+      "confident": true,
+      "top_dense": 0.6816,
+      "coverage": 0.75
+    },
+    {
+      "id": "q18",
+      "type": "fact",
+      "question": "Что будет при обнаружении плагиата в лабораторной работе по алгоритмам?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• При обнаружении плагиата работа аннулируется, студент получает 0 баллов. [2]\n• В курсе предусмотрено 8 лабораторных работ. [1]\n• Каждая лабораторная работа оценивается в 5 баллов. [1]\n• Темы лабораторных работ: анализ сложности, связные списки, стек и очередь, хеш-таблица, дерево поиска, куча, обход графа, динамическое программирование. [1]\n• Лабораторные работы выполняются самостоятельно. [2]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 26,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "algorithms.docx",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "0",
+        "плагиат"
+      ],
+      "matched_keywords": [
+        "0",
+        "плагиат"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "valid_citations": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.6627,
+      "coverage": 0.4
+    },
+    {
+      "id": "q19",
+      "type": "fact",
+      "question": "Какая тема идёт после хеш-таблиц в курсе алгоритмов?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Темы лабораторных работ: анализ сложности, связные списки, стек и очередь, хеш-таблица, дерево поиска, куча, обход графа, динамическое программирование. [1]\n• Неделя 5–6. Хеш-таблицы: хеш-функции, коллизии, открытая адресация, метод цепочек. [3]\n• В курсе предусмотрено 8 лабораторных работ. [1]\n• Цель дисциплины — сформировать практические навыки выбора и реализации базовых структур данных и алгоритмов, а также оценки их вычислительной сложности. [2]\n• Задачи дисциплины: изучить основные структуры данных; освоить методы анализа сложности; научиться применять алгоритмы для решения прикладных задач и писать эффективный код. [2]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 27,
+      "retrieved_sources": [
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "algorithms.docx",
+        "ai_intro.pdf",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "algorithms.docx"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "дерев"
+      ],
+      "matched_keywords": [
+        "дерев"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "valid_citations": [
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.6186,
+      "coverage": 0.5
+    },
+    {
+      "id": "q20",
+      "type": "fact",
+      "question": "На какой неделе проходит зачёт по искусственному интеллекту?",
+      "should_refuse": false,
+      "answer": "По материалам загруженных документов:\n\n• Оценка и контроль Промежуточная аттестация — зачёт на 16 неделе. [1]\n• Отдельного устного экзамена нет: зачёт выставляется по сумме баллов. [1]\n• Общая трудоёмкость — 3 зачётные единицы, 108 часов: 24 часа лекций, 24 часа лабораторных работ и 60 часов самостоятельной работы. [3]\n• Неделя 1–2. История и философия искусственного интеллекта, основные направления и области применения. [2]\n• Дисциплина «Введение в искусственный интеллект» читается на втором курсе в третьем семестре. [3]\n\nПодробности и точные формулировки — в источниках под ответом. Если нужен официальный ответ (перезачёт, справка, индивидуальный график), уточните его в деканате или у преподавателя.",
+      "refused": false,
+      "provider": "extractive",
+      "model": "",
+      "elapsed_ms": 28,
+      "retrieved_sources": [
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "ai_intro.pdf",
+        "algorithms.docx"
+      ],
+      "expected_sources": [
+        "ai_intro.pdf"
+      ],
+      "retrieval_hit": true,
+      "source_recall": 1.0,
+      "mrr": 1.0,
+      "expected_keywords": [
+        "16"
+      ],
+      "matched_keywords": [
+        "16"
+      ],
+      "keyword_recall": 1.0,
+      "keyword_all": true,
+      "citations": [
+        1,
+        1,
+        3,
+        2,
+        3
+      ],
+      "valid_citations": [
+        1,
+        1,
+        3,
+        2,
+        3
+      ],
+      "invalid_citations": [],
+      "citation_presence": true,
+      "citation_validity": 1.0,
+      "citation_source_ok": 1.0,
+      "refusal_ok": true,
+      "hallucination_flag": false,
+      "score": 1.0,
+      "confident": true,
+      "top_dense": 0.6135,
+      "coverage": 0.6
+    }
+  ]
+}
