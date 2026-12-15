@@ -85,7 +85,12 @@ def _safe_name(name: str) -> str:
 
 @app.get("/", include_in_schema=False)
 def index() -> FileResponse:
-    return FileResponse(WEB_DIR / "index.html")
+    # no-cache: браузер перепроверяет index.html и не держит старую разметку
+    # вместе с новым app.js.
+    return FileResponse(
+        WEB_DIR / "index.html",
+        headers={"Cache-Control": "no-cache"},
+    )
 
 
 @app.get("/api/health")

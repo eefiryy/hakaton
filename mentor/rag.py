@@ -36,6 +36,7 @@ from .prompts import (
     USER_QUIZ,
     build_context,
 )
+from .quizparse import format_quiz, merge_quiz_items, parse_quiz_items
 from .retriever import HybridRetriever, RetrievalResult
 from .vectorstore import SearchHit, VectorStore, create_store
 
@@ -94,6 +95,7 @@ class Answer:
     model: str = ""
     elapsed_ms: int = 0
     diagnostics: dict = field(default_factory=dict)
+    quiz: dict | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -105,6 +107,7 @@ class Answer:
             "model": self.model,
             "elapsed_ms": self.elapsed_ms,
             "diagnostics": self.diagnostics,
+            "quiz": self.quiz,
         }
 
 
@@ -571,10 +574,11 @@ class RAGService:
                 },
             ]
             try:
-                text, model, _ = self._call_llm(messages, max_tokens=2000)
-                text, invalid = sanitize_citations(text, len(result.hits))
-                if not text:
+                raw, model, _ = self._call_llm(messages, max_tokens=2000)
+                raw, invalid = sanitize_citations(raw, len(result.hits))
+                if not raw:
                     raise LLMError("Пустой ответ модели")
+                text = raw
             except Exception as exc:
                 logger.warning("LLM недоступна для квиза, экстрактивный фолбэк: %s", exc)
                 llm_error = str(exc)
@@ -584,9 +588,35 @@ class RAGService:
         else:
             text = extractive_quiz(result.hits, topic, count)
 
-        sources = self._sources(result.hits, text, cited_only=True)
+        # Приводим ответ к единому виду: список пар «вопрос — ответ».
+        # GigaChat может вернуть меньше вопросов или написать ответ сразу
+        # под вопросом — парсер вытаскивает ответы, чтобы фронтенд не
+        # показывал их студенту до самопроверки.
+        items = parse_quiz_items(text)
+        if len(items) < count:
+            extra = parse_quiz_items(extractive_quiz(result.hits, topic, count))
+            items = merge_quiz_items(items, extra, limit=count)
+        if len(items) < count and topic:
+            # Если по узкой теме документов мало, добираем вопросы из тех же
+            # найденных фрагментов, но без фильтра по теме.
+            extra = parse_quiz_items(extractive_quiz(result.hits, "", count))
+            items = merge_quiz_items(items, extra, limit=count)
+        if len(items) > count:
+            items = items[:count]
+
+        note = ""
+        if items and len(items) < count:
+            note = f"По документам удалось собрать {len(items)} из {count} вопросов."
+        if items:
+            full_text, questions_text, answers_text = format_quiz(items, topic, note)
+        else:
+            full_text = text
+            questions_text = text
+            answers_text = ""
+
+        sources = self._sources(result.hits, full_text, cited_only=True)
         return Answer(
-            text=text,
+            text=full_text,
             sources=sources,
             confident=result.confident,
             provider=provider,
@@ -594,9 +624,18 @@ class RAGService:
             elapsed_ms=int((time.perf_counter() - started) * 1000),
             diagnostics={
                 "topic": topic,
-                "count": count,
+                "requested": count,
+                "count": len(items),
                 "invalid_citations": invalid,
                 "llm_error": llm_error,
+            },
+            quiz={
+                "items": items,
+                "questions": questions_text,
+                "answers": answers_text,
+                "count": len(items),
+                "requested": count,
+                "note": note,
             },
         )
 
