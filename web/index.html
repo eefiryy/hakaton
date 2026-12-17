@@ -297,6 +297,20 @@
   .plan-actions p{margin:0 0 10px;font-size:12px;color:var(--muted)}
   .plan-task-list{display:flex;flex-wrap:wrap;gap:7px}
   .plan-task-list .btn{padding:7px 10px;font-size:12px}
+  .quiz-card{max-width:900px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .quiz-top{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+  .quiz-top b{font-size:14px}.quiz-top span{font-size:12px;color:var(--muted)}
+  .quiz-progress{height:7px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:12px 0 16px}
+  .quiz-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:inherit;transition:width .2s}
+  .quiz-question{font-size:17px;line-height:1.5;font-weight:700;margin:0 0 14px}
+  .quiz-answer{border-left:3px solid var(--brand);background:var(--brand-soft);border-radius:0 12px 12px 0;padding:11px 13px;margin:0 0 14px;font-size:13.5px;line-height:1.55}
+  .quiz-answer small{display:block;margin-top:5px;color:var(--muted)}
+  .quiz-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .quiz-actions .btn{padding:8px 12px;font-size:12.5px}
+  .quiz-list{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+  .quiz-list-item{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#fbfcff;font-size:12.5px;line-height:1.45}
+  .quiz-list-item b{display:block;margin-bottom:3px}.quiz-list-item small{color:var(--muted)}
+  .quiz-result{font-size:15px;font-weight:700;margin:0 0 4px}
   @media(max-width:780px){.dashboard-card.span-8,.dashboard-card.span-4{grid-column:span 12}.metric-row{flex-wrap:wrap}.metric{min-width:120px}}
   @media(max-width:560px){
      html,body{width:100%;max-width:100%;overflow-x:hidden}
@@ -309,6 +323,7 @@
      .tab{min-width:0;padding:9px 5px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
      .panel{min-width:0;width:100%}.tool-head h2{font-size:20px}.tool-head p{font-size:13px}
      .controls{width:100%;padding:10px;display:flex;flex-direction:column;align-items:stretch;gap:9px}
+     .quiz-card{padding:14px}.quiz-question{font-size:16px}.quiz-actions .btn{flex:1 1 140px}
      .field{width:100%;min-width:0}.field select,.field input{width:100%;max-width:100%}.controls>.btn,.modal-actions .btn{width:100%}
      .chat{padding:4px 0 14px;gap:12px}.welcome{padding:18px 14px;margin:6px auto}.welcome h2{font-size:20px}.suggestions{grid-template-columns:1fr}
      .msg{max-width:100%;gap:6px}.msg .avatar{display:none}.bubble{max-width:92%;font-size:13px;padding:10px 12px}.composer textarea{font-size:14px}
@@ -1187,6 +1202,125 @@
     });
   }
 
+  // ---------------------------------------------------------------- interactive quiz
+  let quizState = null;
+
+  function parseQuizAnswer(answer) {
+    const text = String(answer || "");
+    const parts = text.split(/###\s*Ответы и пояснения/i);
+    const questionPart = parts[0];
+    const answerPart = parts[1] || "";
+    const numbered = part => part.split("\n")
+      .map(line => line.trim())
+      .filter(line => /^\d+[.)]\s+\S/.test(line))
+      .map(line => line.replace(/^\d+[.)]\s+/, "").trim());
+    const questions = numbered(questionPart);
+    const answers = numbered(answerPart);
+    return questions.map((question, index) => {
+      const raw = answers[index] || "Ответ не найден в исходном ответе.";
+      const source = raw.match(/\[(\d+)\]\s*$/);
+      return {
+        question,
+        answer: raw.replace(/\s*\[\d+\]\s*$/, "").trim(),
+        source: source ? `Источник [${source[1]}]` : "",
+      };
+    });
+  }
+
+  function quizListHtml() {
+    if (!quizState) return "";
+    return `<div class="quiz-list">${quizState.items.map((item, index) => `
+      <div class="quiz-list-item">
+        <b>${index + 1}. ${escapeHtml(item.question)}</b>
+        <div>${escapeHtml(item.answer)}</div>
+        ${item.source ? `<small>${escapeHtml(item.source)}</small>` : ""}
+      </div>`).join("")}</div>`;
+  }
+
+  function bindQuizList() {
+    const host = $("[data-quiz-list-host]", els.quizOutput);
+    $$("[data-quiz-list]", els.quizOutput).forEach(button => {
+      button.addEventListener("click", () => {
+        if (!host) return;
+        const open = host.innerHTML.trim().length > 0;
+        host.innerHTML = open ? "" : quizListHtml();
+        button.textContent = open ? "Показать ответы" : "Скрыть ответы";
+      });
+    });
+  }
+
+  function drawQuiz() {
+    if (!quizState) return;
+    const { items, index, known, repeat, revealed } = quizState;
+    if (index >= items.length) {
+      const pct = Math.round((known / items.length) * 100);
+      els.quizOutput.innerHTML = `
+        <div class="quiz-card" role="group" aria-label="Результат проверки">
+          <div class="quiz-top"><b>Проверка завершена</b><span>${known} из ${items.length}</span></div>
+          <div class="quiz-progress"><i style="width:${pct}%"></i></div>
+          <p class="quiz-result">${pct >= 80 ? "Отличный результат!" : pct >= 50 ? "Хорошо, есть что повторить." : "Стоит пройти тему ещё раз."}</p>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:13px">Понятно: ${known}. Требует повторения: ${repeat.length}.</p>
+          <div class="quiz-actions">
+            <button class="btn primary" type="button" data-quiz-again>Пройти ещё раз</button>
+            <button class="btn" type="button" data-quiz-list>Показать ответы</button>
+          </div>
+          <div data-quiz-list-host></div>
+        </div>`;
+      $("[data-quiz-again]", els.quizOutput).addEventListener("click", () => {
+        quizState.index = 0;
+        quizState.known = 0;
+        quizState.repeat = [];
+        quizState.revealed = false;
+        drawQuiz();
+      });
+      bindQuizList();
+      return;
+    }
+
+    const item = items[index];
+    const pct = Math.round((index / items.length) * 100);
+    els.quizOutput.innerHTML = `
+      <div class="quiz-card" role="group" aria-label="Интерактивная проверка">
+        <div class="quiz-top"><b>Интерактивная проверка</b><span>Вопрос ${index + 1} из ${items.length}</span></div>
+        <div class="quiz-progress"><i style="width:${pct}%"></i></div>
+        <p class="quiz-question">${escapeHtml(item.question)}</p>
+        ${revealed ? `<div class="quiz-answer">${escapeHtml(item.answer)}${item.source ? `<small>${escapeHtml(item.source)}</small>` : ""}</div>` : ""}
+        <div class="quiz-actions">
+          ${revealed
+            ? `<button class="btn primary" type="button" data-quiz-known>Понятно</button><button class="btn" type="button" data-quiz-repeat>Повторить</button>`
+            : `<button class="btn primary" type="button" data-quiz-reveal>Показать ответ</button>`}
+          <button class="btn ghost" type="button" data-quiz-list>Все вопросы</button>
+        </div>
+        <div data-quiz-list-host></div>
+      </div>`;
+
+    const reveal = $("[data-quiz-reveal]", els.quizOutput);
+    if (reveal) reveal.addEventListener("click", () => { quizState.revealed = true; drawQuiz(); });
+    const mark = known => {
+      if (known) quizState.known += 1;
+      else quizState.repeat.push(item);
+      quizState.index += 1;
+      quizState.revealed = false;
+      drawQuiz();
+    };
+    const knownBtn = $("[data-quiz-known]", els.quizOutput);
+    if (knownBtn) knownBtn.addEventListener("click", () => mark(true));
+    const repeatBtn = $("[data-quiz-repeat]", els.quizOutput);
+    if (repeatBtn) repeatBtn.addEventListener("click", () => mark(false));
+    bindQuizList();
+  }
+
+  function renderInteractiveQuiz(data) {
+    const items = parseQuizAnswer(data.answer);
+    if (!items.length) {
+      quizState = null;
+      renderInteractiveQuiz(data);
+      return;
+    }
+    quizState = { items, index: 0, known: 0, repeat: [], revealed: false };
+    drawQuiz();
+  }
+
   // ---------------------------------------------------------------- quiz
   $("#quizBtn").addEventListener("click", async () => {
     const button = $("#quizBtn");
@@ -1204,7 +1338,7 @@
           discipline: els.quizDiscipline.value || null,
         }),
       });
-      els.quizOutput.innerHTML = answerHtml(data);
+      renderInteractiveQuiz(data);
     } catch (error) {
       els.quizOutput.innerHTML = errorBlock("Не удалось собрать проверочную.");
       bindRetry(els.quizOutput, () => $("#quizBtn").click());
