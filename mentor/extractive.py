@@ -481,6 +481,89 @@ def extractive_quiz(hits: list[SearchHit], topic: str = "", count: int = 5) -> s
     return "\n".join(lines)
 
 
+_MISSING_ANSWER_RE = re.compile(
+    r"(?:ответ\s+не\s+найден|ответ\s+отсутствует|ответ\s+не\s+указан|"
+    r"нет\s+ответа|не\s+найден\s+в\s+документ|не\s+указан\s+в\s+документ|"
+    r"невозможно\s+определить|недостаточно\s+данных|нет\s+информации)",
+    re.IGNORECASE,
+)
+
+
+def answer_is_missing(text: str) -> bool:
+    """True, если модель не дала ответ, а написала заглушку."""
+    value = (text or "").strip()
+    if len(value) < 12:
+        return True
+    return bool(_MISSING_ANSWER_RE.search(value))
+
+
+def answer_matches_question(question: str, answer: str) -> bool:
+    """Грубая проверка: ответ вообще про то же, что и вопрос."""
+    clean_question = re.sub(r"\[\d{1,2}\]", " ", question or "")
+    question_tokens = {
+        token for token in tokenize(clean_question)
+        if len(token) >= 4 and not _is_generic(token)
+    }
+    if not question_tokens:
+        return True
+    answer_tokens = set(tokenize(answer or ""))
+    if not answer_tokens:
+        return False
+    return any(
+        _token_match(question_token, answer_token)
+        for question_token in question_tokens
+        for answer_token in answer_tokens
+    )
+
+
+def extractive_quiz_answer(
+    question: str,
+    hits: list[SearchHit],
+    limit: int = 1,
+) -> str:
+    """Подбирает ответ на вопрос квиза из уже найденных фрагментов."""
+    clean_question = re.sub(r"\[\d{1,2}\]", " ", question or "")
+    cited = [int(n) for n in re.findall(r"\[(\d{1,2})\]", question or "")]
+    ordered: list[tuple[int, SearchHit]] = []
+    for number in cited:
+        if 1 <= number <= len(hits) and all(number != existing for existing, _ in ordered):
+            ordered.append((number, hits[number - 1]))
+    for number, hit in enumerate(hits[:8], start=1):
+        if all(number != existing for existing, _ in ordered):
+            ordered.append((number, hit))
+
+    candidates: list[tuple[float, int, int, str]] = []
+    for number, hit in ordered[:8]:
+        for score, idx, sentence in _scored_sentences(hit, clean_question, limit=3):
+            if score <= 0:
+                continue
+            sentence = sentence.strip()
+            if len(sentence) < 20:
+                continue
+            if len(sentence) > 420:
+                sentence = sentence[:417].rsplit(" ", 1)[0] + "…"
+            candidates.append((score, number, idx, sentence))
+
+    if not candidates:
+        return ""
+
+    candidates.sort(key=lambda item: (-item[0], item[1], item[2]))
+    picked: list[tuple[float, int, int, str]] = []
+    seen: set[str] = set()
+    for item in candidates:
+        key = item[3].lower()[:100]
+        if key in seen:
+            continue
+        seen.add(key)
+        picked.append(item)
+        if len(picked) >= max(1, limit):
+            break
+
+    if not picked:
+        return ""
+    return " ".join(f"{sentence} [{number}]" for _, number, _, sentence in picked)
+
+
 def extractive_explain(topic: str, hits: list[SearchHit], confident: bool = True) -> str:
     if not hits or not confident:
         return REFUSAL

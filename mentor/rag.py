@@ -19,10 +19,13 @@ from .config import Settings
 from .dialog import handle_social
 from .embeddings import Embedder, get_embedder
 from .extractive import (
+    answer_is_missing,
+    answer_matches_question,
     extractive_answer,
     extractive_explain,
     extractive_plan,
     extractive_quiz,
+    extractive_quiz_answer,
 )
 from .llm import BaseLLM, LLMError, build_llm
 from .parsers import ParsedDocument, iter_documents, parse_document
@@ -603,6 +606,30 @@ class RAGService:
             items = merge_quiz_items(items, extra, limit=count)
         if len(items) > count:
             items = items[:count]
+
+        # Проверяем ответы: модель может написать заглушку «Ответ не найден
+        # в документах» или дать ответ не к тому вопросу. В этом случае
+        # подбираем ответ из тех же фрагментов по ключевым словам вопроса.
+        for item in items:
+            answer = item.get("answer", "")
+            needs_fix = answer_is_missing(answer) or not answer_matches_question(
+                item.get("question", ""), answer
+            )
+            if not needs_fix:
+                continue
+            replacement = extractive_quiz_answer(item.get("question", ""), result.hits)
+            if replacement:
+                item["answer"] = replacement
+
+        broken = [
+            item for item in items
+            if answer_is_missing(item.get("answer", ""))
+            or not answer_matches_question(item.get("question", ""), item.get("answer", ""))
+        ]
+        if broken:
+            kept = [item for item in items if item not in broken]
+            extra = parse_quiz_items(extractive_quiz(result.hits, topic, count))
+            items = merge_quiz_items(kept, extra, limit=count)
 
         note = ""
         if items and len(items) < count:
