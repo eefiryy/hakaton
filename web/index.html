@@ -68,6 +68,13 @@
     background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:18px;
   }
   .side-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .quick-start{background:linear-gradient(145deg,#eff6ff,#f0fdfa);border:1px solid #dbeafe;border-radius:16px;padding:14px}
+  .quick-start[hidden]{display:none}
+  .quick-start h2{font-size:14px;margin:0 0 5px}.quick-start p{font-size:12px;color:var(--muted);margin:0 0 11px}
+  .quick-steps{display:grid;gap:7px;margin:0 0 12px;padding:0;list-style:none}
+  .quick-steps li{display:flex;gap:8px;align-items:flex-start;color:#475569;font-size:12px;line-height:1.4}
+  .quick-steps b{width:18px;height:18px;display:grid;place-items:center;flex:none;border-radius:50%;background:#dbeafe;color:var(--brand);font-size:10px}
+  .quick-start .btn{width:100%}
   .side-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .stat{background:#f8fafc;border:1px solid #f1f5f9;border-radius:12px;padding:10px}
@@ -84,6 +91,7 @@
   .discipline-item .count{font-size:11px;color:var(--muted);margin-top:2px}
   .discipline-item .mark{margin-left:auto;font-size:11px;color:var(--brand);font-weight:700;flex:none}
   .empty{color:var(--muted);font-size:13px;margin:2px 0}
+  [hidden]{display:none!important}
   .side-actions{display:flex;flex-direction:column;gap:8px}
   .btn{
     border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;
@@ -101,13 +109,14 @@
   .meta-list span{color:var(--muted)}
   .meta-list b{font-weight:600;text-align:right;word-break:break-word}
   .main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 24px 26px;max-width:1180px;margin:0 auto;width:100%}
-  .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;width:max-content;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,23,42,.03)}
-  .tab{border:0;background:transparent;border-radius:10px;padding:8px 16px;font-weight:600;font-size:13px;color:var(--muted);transition:.15s}
+  .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;width:max-content;max-width:100%;margin-bottom:18px;box-shadow:0 2px 10px rgba(15,23,42,.03)}
+  .tab{border:0;background:transparent;border-radius:10px;padding:9px 15px;font-weight:600;font-size:13px;color:var(--muted);transition:.15s;white-space:nowrap}
   .tab:hover{color:var(--ink)}
   .tab.active{background:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(29,78,216,.18)}
   .panel{display:none;flex:1;min-height:0;flex-direction:column}
   .panel.active{display:flex;animation:fade .22s ease}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .chat-heading{margin:0 0 8px}
   .chat{flex:1;overflow:auto;padding:8px 4px 18px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
   .welcome{
     margin:24px auto;max-width:660px;background:var(--card);border:1px solid var(--line);
@@ -271,6 +280,8 @@
   .progress-bar{height:9px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:10px}.progress-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:inherit}
   .goal-list,.task-list,.achievement-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}.goal-item,.task-item,.achievement{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}.task-item button{margin-left:auto}.goal-item small,.task-item small{display:block;color:var(--muted);font-size:11px}.achievement{background:var(--warn-soft);border-color:#fde68a}.achievement b{display:block;font-size:13px}.achievement span{font-size:11px;color:var(--muted)}
   .onboarding{position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;z-index:70}.onboarding.open{display:flex}.onboarding-card{max-width:520px;width:100%;background:#fff;border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(15,23,42,.25)}.onboarding-card h2{margin:0 0 5px}.onboarding-card p{color:var(--muted);margin:0 0 18px;font-size:13px}.onboarding-form{display:grid;gap:11px}.onboarding-form label{font-size:12px;font-weight:700;color:#374151}.onboarding-form input,.onboarding-form select{display:block;width:100%;margin-top:5px;border:1px solid #dbe3f0;border-radius:10px;padding:10px;background:#fbfcff}.onboarding-error{color:var(--danger);font-size:12px;min-height:17px}
+  .onboarding-skip{margin-top:8px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+  .onboarding-skip:hover{color:var(--brand)}
   @media(max-width:780px){.dashboard-card.span-8,.dashboard-card.span-4{grid-column:span 12}.metric-row{flex-wrap:wrap}.metric{min-width:120px}}
   @media(max-width:560px){
      html,body{width:100%;max-width:100%;overflow-x:hidden}
@@ -278,23 +289,19 @@
      .brand{gap:8px;min-width:0}.brand h1{font-size:15px;overflow:hidden;text-overflow:ellipsis}
      .topbar-right{min-width:0;gap:4px}.topbar-right .badge{font-size:10px;padding:5px 7px;max-width:122px;overflow:hidden;text-overflow:ellipsis}
      .app{min-height:calc(100vh - 64px);width:100%;overflow-x:hidden}.sidebar{width:min(300px,88vw);top:64px}
-     .main{width:100%;min-width:0;padding:10px 8px 18px;overflow:hidden}
+     .main{width:100%;min-width:0;padding:10px 8px 18px;overflow-x:hidden}
      .tabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:10px}
      .tab{min-width:0;padding:9px 5px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
      .panel{min-width:0;width:100%}.tool-head h2{font-size:20px}.tool-head p{font-size:13px}
      .controls{width:100%;padding:10px;display:flex;flex-direction:column;align-items:stretch;gap:9px}
      .field{width:100%;min-width:0}.field select,.field input{width:100%;max-width:100%}.controls>.btn,.modal-actions .btn{width:100%}
-     .chat{padding:4px 0 14px;gap:12px}.welcome{padding:18px 14px;margin:6px auto}.suggestions{grid-template-columns:1fr}
-     .msg{max-width:100%;gap:6px}.bubble{max-width:92%;font-size:13px;padding:10px 12px}.composer textarea{font-size:14px}
+     .chat{padding:4px 0 14px;gap:12px}.welcome{padding:18px 14px;margin:6px auto}.welcome h2{font-size:20px}.suggestions{grid-template-columns:1fr}
+     .msg{max-width:100%;gap:6px}.msg .avatar{display:none}.bubble{max-width:92%;font-size:13px;padding:10px 12px}.composer textarea{font-size:14px}
+     .answer-card{padding:13px}
      .dashboard-grid{display:flex;flex-direction:column;gap:10px;overflow:visible}
      .dashboard-card,.dashboard-card.span-8,.dashboard-card.span-4,.dashboard-card.span-12{width:100%;min-width:0;padding:13px}
      .metric-row{flex-wrap:wrap}.metric{min-width:calc(50% - 5px)}.tool-output{min-width:0;width:100%;overflow-x:hidden}.source-card{overflow-wrap:anywhere}
      .modal{padding:10px}.modal-card{padding:15px;max-height:calc(100vh - 20px)}
-    .topbar-right .badge{font-size:11px;padding:5px 8px}
-    .welcome{padding:22px;margin:8px auto}
-    .welcome h2{font-size:20px}
-    .msg .avatar{display:none}
-    .answer-card{padding:13px}
   }
 </style>
 </head>
@@ -312,6 +319,7 @@
   </div>
   <div class="topbar-right">
     <span class="badge ghost" id="llmBadge">провайдер: —</span>
+    <button class="btn primary" id="openUpload" style="padding:8px 12px;font-size:12px">＋ Документ</button>
     <span class="badge" id="statusBadge"><span class="dot"></span> подключение…</span>
   </div>
 </header>
@@ -326,6 +334,17 @@
       </div>
     </section>
 
+    <section class="quick-start" id="quickStart" aria-labelledby="quickStartTitle">
+      <h2 id="quickStartTitle">Начните здесь</h2>
+      <p>Три шага, чтобы быстро получить пользу от ментора.</p>
+      <ol class="quick-steps">
+        <li><b>1</b><span>Добавьте учебный документ или включите демо-данные</span></li>
+        <li><b>2</b><span>Задайте вопрос в чате по вашим материалам</span></li>
+        <li><b>3</b><span>Соберите план или пройдите проверку знаний</span></li>
+      </ol>
+      <button class="btn primary" id="quickUpload">＋ Добавить документ</button>
+    </section>
+
     <section class="side-section">
       <div class="side-title">Дисциплины</div>
       <div class="discipline-list" id="disciplineList">
@@ -334,8 +353,7 @@
     </section>
 
     <div class="side-actions">
-      <button class="btn primary" id="openUpload">＋ Загрузить документы</button>
-      <button class="btn" id="demoBtn">▶ Демо-данные</button>
+      <button class="btn" id="demoBtn">▶ Попробовать демо</button>
       <button class="btn ghost" id="resetBtn">Очистить индекс</button>
     </div>
 
@@ -350,13 +368,13 @@
   </aside>
 
   <main class="main">
-    <div class="tabs" role="tablist">
-      <button class="tab" data-tab="schedule" role="tab">Расписание</button>
-      <button class="tab" data-tab="dashboard" role="tab">Профиль</button>
-      <button class="tab active" data-tab="chat" role="tab">Чат</button>
-      <button class="tab" data-tab="plan" role="tab">План обучения</button>
-      <button class="tab" data-tab="quiz" role="tab">Проверка знаний</button>
-    </div>
+    <nav class="tabs" aria-label="Разделы приложения">
+      <button class="tab" data-tab="dashboard" type="button">Профиль</button>
+      <button class="tab active" data-tab="chat" type="button" aria-current="page">Чат</button>
+      <button class="tab" data-tab="plan" type="button">План</button>
+      <button class="tab" data-tab="quiz" type="button">Проверка</button>
+      <button class="tab" data-tab="schedule" type="button">Расписание</button>
+    </nav>
 
     <section class="panel" id="panel-dashboard">
       <div class="tool-head"><h2>Мой профиль</h2><p>Цели, задачи и прогресс обучения в одном месте.</p></div>
@@ -364,6 +382,7 @@
     </section>
 
     <section class="panel active" id="panel-chat">
+      <div class="tool-head chat-heading"><h2 id="chatTitle">Чат с ментором</h2><p>Задайте вопрос по своим материалам. Ответ опирается на документы и показывает источники.</p></div>
       <div class="chat" id="chat">
         <div class="welcome" id="welcome">
           <div class="hero" aria-hidden="true">
@@ -371,6 +390,10 @@
           </div>
           <h2>Спросите про учёбу</h2>
           <p>Отвечаю по загруженным рабочим программам, показываю источник и страницу. Если ответа в документах нет — честно скажу об этом.</p>
+          <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn primary" id="welcomeUpload" type="button">＋ Добавить документ</button>
+            <button class="btn" id="welcomeDemo" type="button">▶ Попробовать демо</button>
+          </div>
           <div class="suggestions">
             <button class="suggestion" data-q="Сколько лабораторных работ по алгоритмам и структурам данных?">Сколько лабораторных по алгоритмам?</button>
             <button class="suggestion" data-q="Когда проходят консультации по алгоритмам и структурам данных?">Когда консультации?</button>
@@ -492,7 +515,7 @@
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<div class="onboarding" id="onboardingModal"><div class="onboarding-card"><h2>Добро пожаловать в ИИ-наставник</h2><p>Заполните профиль, чтобы получать персональные рекомендации и вести прогресс.</p><form class="onboarding-form" id="onboardingForm"><label>Имя<input id="onboardingName" required maxlength="80" placeholder="Например, Анна"></label><label>Направление<input id="onboardingSpecialty" maxlength="120" placeholder="Например, Прикладная информатика"></label><label>Курс<select id="onboardingYear"><option value="1">1 курс</option><option value="2">2 курс</option><option value="3">3 курс</option><option value="4">4 курс</option><option value="5">5 курс</option><option value="6">6 курс</option></select></label><div class="onboarding-error" id="onboardingError"></div><button class="btn primary" type="submit">Начать обучение</button></form></div></div>
+<div class="onboarding" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle"><div class="onboarding-card"><h2 id="onboardingTitle">Добро пожаловать в ИИ-ментор</h2><p>Заполните профиль, чтобы сохранять прогресс и персональный план.</p><form class="onboarding-form" id="onboardingForm"><label>Имя<input id="onboardingName" required maxlength="80" placeholder="Например, Анна"></label><label>Специальность<input id="onboardingSpecialty" maxlength="120" placeholder="Например, Прикладная информатика"></label><label>Курс<select id="onboardingYear"><option value="1">1 курс</option><option value="2">2 курс</option><option value="3">3 курс</option><option value="4">4 курс</option><option value="5">5 курс</option><option value="6">6 курс</option></select></label><div class="onboarding-error" id="onboardingError"></div><button class="btn primary" type="submit">Начать работу</button><button class="onboarding-skip" id="onboardingSkip" type="button">Продолжить без профиля</button></form></div></div>
 
 <script>
 (() => {
@@ -542,11 +565,13 @@
     scheduleStatus: $("#scheduleStatus"),
     scheduleOutput: $("#scheduleOutput"),
     dashboardOutput: $("#dashboardOutput"),
+    quickStart: $("#quickStart"),
     onboardingModal: $("#onboardingModal"),
     onboardingForm: $("#onboardingForm"),
   };
 
   const USER_KEY = "mentor_user_id";
+  const SKIP_KEY = "mentor_onboarding_skipped";
   let userId = Number(localStorage.getItem(USER_KEY)) || null;
 
   function escapeHtml(value) {
@@ -741,7 +766,7 @@
     const text = String(question || "").trim();
     if (!text || state.busy) return;
     if (!state.stats || !state.stats.ready) {
-      toast("Сначала загрузите документы или демо-данные", "err");
+      toast("Сначала добавьте документ или нажмите «Попробовать демо»", "warn");
       return;
     }
     if (els.welcome) els.welcome.style.display = "none";
@@ -819,6 +844,7 @@
 
   function renderStats(stats) {
     state.stats = stats;
+    if (els.quickStart) els.quickStart.hidden = Boolean(stats.ready);
     els.statChunks.textContent = stats.chunks ?? 0;
     els.statDocs.textContent = stats.documents ?? 0;
     els.metaEmbedder.textContent = stats.embedder || "—";
@@ -827,13 +853,24 @@
     els.llmBadge.textContent = stats.llm_provider === "extractive"
       ? "офлайн-режим (без LLM)"
       : `LLM: ${stats.llm_provider}`;
+    const welcomeTitle = $("#welcome h2");
+    const welcomeText = $("#welcome > p");
+    if (welcomeTitle && welcomeText) {
+      if (stats.ready) {
+        welcomeTitle.textContent = "База готова — спрашивайте";
+        welcomeText.textContent = `Загружено ${stats.documents || 0} документ(ов), ${stats.chunks || 0} фрагментов. Ответы будут опираться на ваши материалы.`;
+      } else {
+        welcomeTitle.textContent = "Спросите про учёбу";
+        welcomeText.textContent = "Отвечаю по загруженным рабочим программам, показываю источник и страницу. Если ответа в документах нет — честно скажу об этом.";
+      }
+    }
     if (stats.ready) {
       els.status.className = "badge ok";
-      els.status.innerHTML = `<span class="dot"></span> база готова`;
+      els.status.innerHTML = `<span class="dot"></span> База готова`;
       els.readyDot.style.color = "#059669";
     } else {
       els.status.className = "badge warn";
-      els.status.innerHTML = `<span class="dot"></span> нет документов`;
+      els.status.innerHTML = `<span class="dot"></span> Нужны документы`;
       els.readyDot.style.color = "#f59e0b";
     }
   }
@@ -844,7 +881,7 @@
       renderStats(stats);
     } catch (error) {
       els.status.className = "badge err";
-      els.status.innerHTML = `<span class="dot"></span> ошибка`;
+      els.status.innerHTML = `<span class="dot"></span> Ошибка`;
       toast(error.message, "err");
     }
   }
@@ -865,20 +902,43 @@
 
   async function refreshAll() {
     await Promise.all([loadStats(), loadDisciplines()]);
+    if (userId) loadDashboard();
   }
 
   // ---------------------------------------------------------------- tabs
   $$(".tab").forEach(tab => {
     tab.addEventListener("click", () => {
-      $$(".tab").forEach(item => item.classList.remove("active"));
+      $$(".tab").forEach(item => {
+        item.classList.remove("active");
+        item.removeAttribute("aria-current");
+      });
       tab.classList.add("active");
+      tab.setAttribute("aria-current", "page");
       $$(".panel").forEach(panel => panel.classList.remove("active"));
       const panel = $(`#panel-${tab.dataset.tab}`);
       if (panel) panel.classList.add("active");
+      $("#sidebar").classList.remove("open");
       if (tab.dataset.tab === "chat") setTimeout(() => els.input.focus(), 50);
       if (tab.dataset.tab === "schedule") loadSchedule();
-       if (tab.dataset.tab === "dashboard") loadDashboard();
+      if (tab.dataset.tab === "dashboard") {
+        if (userId) loadDashboard(); else openOnboarding();
+      }
     });
+  });
+
+  document.addEventListener("click", (event) => {
+    const sidebar = $("#sidebar");
+    const menuBtn = $("#menuBtn");
+    if (!sidebar.classList.contains("open")) return;
+    if (sidebar.contains(event.target) || menuBtn.contains(event.target)) return;
+    sidebar.classList.remove("open");
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (els.uploadModal.classList.contains("open")) closeUpload();
+      $("#sidebar").classList.remove("open");
+    }
   });
 
   // ---------------------------------------------------------------- chat
@@ -912,7 +972,7 @@
   // ---------------------------------------------------------------- plan
   $("#planBtn").addEventListener("click", async () => {
     const button = $("#planBtn");
-    if (!state.stats || !state.stats.ready) { toast("Сначала загрузите документы", "err"); return; }
+    if (!state.stats || !state.stats.ready) { toast("Сначала добавьте документ или нажмите «Попробовать демо»", "warn"); return; }
     button.disabled = true;
     button.textContent = "Строю…";
     els.planOutput.innerHTML = `<div class="tool-empty"><span class="spinner" style="display:inline-block;vertical-align:-3px;margin-right:7px"></span>Подбираю темы из рабочей программы…</div>`;
@@ -938,7 +998,7 @@
   // ---------------------------------------------------------------- quiz
   $("#quizBtn").addEventListener("click", async () => {
     const button = $("#quizBtn");
-    if (!state.stats || !state.stats.ready) { toast("Сначала загрузите документы", "err"); return; }
+    if (!state.stats || !state.stats.ready) { toast("Сначала добавьте документ или нажмите «Попробовать демо»", "warn"); return; }
     button.disabled = true;
     button.textContent = "Собираю…";
     els.quizOutput.innerHTML = `<div class="tool-empty"><span class="spinner" style="display:inline-block;vertical-align:-3px;margin-right:7px"></span>Составляю вопросы по материалам…</div>`;
@@ -968,21 +1028,82 @@
     const pending = tasks.filter(task => task.status !== "completed");
     const achievements = progress.achievements || [];
     els.dashboardOutput.innerHTML = `
-      <div class="dashboard-card span-8"><div class="profile-head"><div class="profile-avatar">${escapeHtml((user.display_name || "У").slice(0,1).toUpperCase())}</div><div><h3 style="margin:0">${escapeHtml(user.display_name)}</h3><div style="color:var(--muted);font-size:13px">${escapeHtml(user.specialty || "Студент УрФУ")} · ${user.study_year} курс</div></div></div><div class="metric-row"><div class="metric"><b>${progress.xp}</b><span>XP всего</span></div><div class="metric"><b>${progress.level}</b><span>уровень</span></div><div class="metric"><b>${progress.completion_rate}%</b><span>выполнено</span></div></div><div style="font-size:12px;color:var(--muted);margin-top:14px">Прогресс до следующего уровня</div><div class="progress-bar"><i style="width:${progress.xp_in_level}%"></i></div></div>
+      <div class="dashboard-card span-8"><div class="profile-head" style="justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="profile-avatar">${escapeHtml((user.display_name || "У").slice(0,1).toUpperCase())}</div><div style="min-width:0"><h3 style="margin:0">${escapeHtml(user.display_name)}</h3><div style="color:var(--muted);font-size:13px">${escapeHtml(user.specialty || "Студент УрФУ")} · ${user.study_year} курс</div></div></div><button class="btn" id="logoutBtn" style="padding:8px 10px;font-size:12px;white-space:nowrap">Сменить профиль</button></div><div class="metric-row"><div class="metric"><b>${progress.xp}</b><span>XP всего</span></div><div class="metric"><b>${progress.level}</b><span>уровень</span></div><div class="metric"><b>${progress.completion_rate}%</b><span>выполнено</span></div></div><div style="font-size:12px;color:var(--muted);margin-top:14px">Прогресс до следующего уровня</div><div class="progress-bar"><i style="width:${progress.xp_in_level}%"></i></div></div>
       <div class="dashboard-card span-4"><h3 style="margin:0">Цели <button class="btn" id="addGoalBtn" style="float:right;padding:5px 8px">＋</button></h3><div class="goal-list">${goals.length ? goals.slice(0,4).map(goal => `<div class="goal-item"><span>🎯</span><div><b>${escapeHtml(goal.title)}</b><small>${formatDate(goal.target_date)}</small></div></div>`).join("") : `<div class="empty">Целей пока нет</div>`}</div></div>
       <div class="dashboard-card span-8"><h3 style="margin:0">Задачи на фокус</h3><div class="task-list">${pending.length ? pending.slice(0,6).map(task => `<div class="task-item"><span>☐</span><div><b>${escapeHtml(task.title)}</b><small>${task.planned_minutes} мин · ${formatDate(task.due_date)}</small></div><button class="btn primary complete-task" data-id="${task.id}">Готово</button></div>`).join("") : `<div class="empty">Все задачи выполнены. Отличная работа!</div>`}</div></div>
       <div class="dashboard-card span-4"><h3 style="margin:0">Достижения</h3><div class="achievement-list">${achievements.length ? achievements.slice(0,4).map(item => `<div class="achievement">🏆 <div><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.description || "")}</span></div></div>`).join("") : `<div class="empty">Выполните первую задачу, чтобы получить достижение</div>`}</div></div>`;
     $$(".complete-task", els.dashboardOutput).forEach(button => button.addEventListener("click", async () => { try { await api(`/api/tasks/${button.dataset.id}/complete`, {method:"POST"}); toast("Задача выполнена · XP начислен", "ok"); loadDashboard(); } catch(error) { toast(error.message, "err"); } }));
-    $("#addGoalBtn")?.addEventListener("click", async () => { const title = prompt("Название цели"); if (!title) return; try { await api(`/api/users/${userId}/goals`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({title})}); loadDashboard(); } catch(error) { toast(error.message, "err"); } });
+    $("#addGoalBtn")?.addEventListener("click", async () => { const title = prompt("Название цели"); if (!title) return; try { await api(`/api/users/${userId}/goals`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({title})}); toast("Цель добавлена", "ok"); loadDashboard(); } catch(error) { toast(error.message, "err"); } });
+    $("#logoutBtn")?.addEventListener("click", () => {
+      if (!confirm("Сменить профиль на этом устройстве? Локальная сессия будет сброшена.")) return;
+      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(SKIP_KEY);
+      userId = null;
+      renderProfileEmpty();
+      els.scheduleStatus.textContent = "Сначала завершите вход в профиль.";
+      els.scheduleOutput.innerHTML = "";
+      ensureUser().then(() => { if (userId) { loadDashboard(); loadSchedule(); } });
+    });
   }
   async function loadDashboard() {
     if (!userId) return;
     try { const [user, goals, tasks, progress] = await Promise.all([api(`/api/users/${userId}`), api(`/api/users/${userId}/goals`), api(`/api/users/${userId}/tasks`), api(`/api/users/${userId}/progress`)]); renderDashboard(user, goals.items || [], tasks.items || [], progress); } catch(error) { toast(error.message, "err"); }
   }
-  async function ensureUser() {
-    if (userId) { try { await api(`/api/users/${userId}`); return; } catch (_) { userId = null; } }
+  function renderProfileEmpty() {
+    els.dashboardOutput.innerHTML = '<div class="tool-empty" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px">Профиль не создан. Заполните короткую форму, чтобы сохранять цели и прогресс.<button class="btn primary" id="createProfileBtn" type="button">Создать профиль</button></div>';
+    $("#createProfileBtn")?.addEventListener("click", openOnboarding);
+  }
+  let onboardingBound = false;
+  let onboardingBusy = false;
+  function openOnboarding() {
+    if (!userId) renderProfileEmpty();
     els.onboardingModal.classList.add("open");
-    els.onboardingForm.addEventListener("submit", async event => { event.preventDefault(); const error = $("#onboardingError"); try { const user = await api("/api/users", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({display_name:$("#onboardingName").value.trim(), specialty:$("#onboardingSpecialty").value.trim() || null, study_year:Number($("#onboardingYear").value)})}); userId = user.id; localStorage.setItem(USER_KEY, userId); els.onboardingModal.classList.remove("open"); toast("Профиль создан", "ok"); loadDashboard(); } catch(ex) { error.textContent = ex.message; } }, {once:true});
+    setTimeout(() => $("#onboardingName")?.focus(), 60);
+    if (onboardingBound) return;
+    onboardingBound = true;
+    els.onboardingForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const error = $("#onboardingError");
+      const submitBtn = els.onboardingForm.querySelector('button[type="submit"]');
+      error.textContent = "";
+      if (onboardingBusy) return;
+      onboardingBusy = true;
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const user = await api("/api/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            display_name: $("#onboardingName").value.trim(),
+            specialty: $("#onboardingSpecialty").value.trim() || null,
+            study_year: Number($("#onboardingYear").value),
+          }),
+        });
+        userId = user.id;
+        localStorage.setItem(USER_KEY, userId);
+        localStorage.removeItem(SKIP_KEY);
+        els.onboardingModal.classList.remove("open");
+        toast("Профиль создан. Можно начинать!", "ok");
+        loadDashboard();
+        loadSchedule();
+      } catch (ex) {
+        error.textContent = ex.message;
+      } finally {
+        onboardingBusy = false;
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+    $("#onboardingSkip")?.addEventListener("click", () => {
+      localStorage.setItem(SKIP_KEY, "1");
+      els.onboardingModal.classList.remove("open");
+      renderProfileEmpty();
+      toast("Можно продолжить без профиля. Создать его можно на вкладке «Профиль».", "warn");
+    });
+  }
+  async function ensureUser() {
+    if (userId) { try { await api(`/api/users/${userId}`); return; } catch (_) { userId = null; localStorage.removeItem(USER_KEY); } }
+    if (localStorage.getItem(SKIP_KEY) === "1") { renderProfileEmpty(); return; }
+    openOnboarding();
   }
 
   // ---------------------------------------------------------------- upload
@@ -1030,6 +1151,11 @@
   }
 
   $("#openUpload").addEventListener("click", openUpload);
+  $("#quickUpload").addEventListener("click", openUpload);
+  const welcomeUpload = $("#welcomeUpload");
+  if (welcomeUpload) welcomeUpload.addEventListener("click", openUpload);
+  const welcomeDemo = $("#welcomeDemo");
+  if (welcomeDemo) welcomeDemo.addEventListener("click", () => $("#demoBtn").click());
   $("#closeUpload").addEventListener("click", closeUpload);
   $("#cancelUpload").addEventListener("click", closeUpload);
   els.uploadModal.addEventListener("click", event => { if (event.target === els.uploadModal) closeUpload(); });
@@ -1097,7 +1223,11 @@
     els.scheduleOutput.innerHTML = "";
 
     try {
-      const data = await api("/api/users/1/schedule");
+      if (!userId) {
+        els.scheduleStatus.textContent = "Сначала создайте профиль студента.";
+        return;
+      }
+      const data = await api(`/api/users/${userId}/schedule`);
       const items = Array.isArray(data)
         ? data
         : (data.items || data.schedule || data.events || []);
@@ -1137,6 +1267,11 @@
   els.scheduleImportBtn.addEventListener("click", async () => {
     const file = els.scheduleFile.files[0];
 
+    if (!userId) {
+      toast("Сначала создайте профиль студента", "warn");
+      return;
+    }
+
     if (!file) {
       toast("Сначала выберите файл расписания", "warn");
       return;
@@ -1156,7 +1291,7 @@
     form.append("file", file, file.name);
 
     try {
-      const result = await api("/api/users/1/schedule/import", {
+      const result = await api(`/api/users/${userId}/schedule/import`, {
         method: "POST",
         body: form
       });
@@ -1194,7 +1329,7 @@
       toast(error.message, "err");
     } finally {
       button.disabled = false;
-      button.textContent = "▶ Демо-данные";
+      button.textContent = "▶ Попробовать демо";
     }
   });
 
@@ -1202,7 +1337,7 @@
     if (!confirm("Удалить индекс? Исходные документы останутся в data/raw.")) return;
     try {
       await api("/api/reset", { method: "POST" });
-      toast("Индекс очищен", "ok");
+      toast("Индекс сброшен", "ok");
       await refreshAll();
     } catch (error) {
       toast(error.message, "err");
@@ -1216,7 +1351,7 @@
   refreshAll().then(() => {
     if (state.stats && !state.stats.ready) {
       // Подсказываем новому пользователю, что делать.
-      setTimeout(() => toast("База пуста. Нажмите «Демо-данные» или загрузите PDF/DOCX.", ""), 500);
+      setTimeout(() => toast("База пуста. Нажмите «Попробовать демо» или добавьте PDF/DOCX.", ""), 500);
     }
   });
 })();
