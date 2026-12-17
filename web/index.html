@@ -282,6 +282,10 @@
   .onboarding{position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;z-index:70}.onboarding.open{display:flex}.onboarding-card{max-width:520px;width:100%;background:#fff;border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(15,23,42,.25)}.onboarding-card h2{margin:0 0 5px}.onboarding-card p{color:var(--muted);margin:0 0 18px;font-size:13px}.onboarding-form{display:grid;gap:11px}.onboarding-form label{font-size:12px;font-weight:700;color:#374151}.onboarding-form input,.onboarding-form select{display:block;width:100%;margin-top:5px;border:1px solid #dbe3f0;border-radius:10px;padding:10px;background:#fbfcff}.onboarding-error{color:var(--danger);font-size:12px;min-height:17px}
   .onboarding-skip{margin-top:8px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
   .onboarding-skip:hover{color:var(--brand)}
+  .modal-card.sm{max-width:420px}
+  .goal-form{display:grid;gap:7px}
+  .goal-form label{font-size:12px;font-weight:700;color:#374151}
+  .goal-form input{display:block;width:100%;margin-top:5px;border:1px solid #dbe3f0;border-radius:10px;padding:10px;background:#fbfcff}
   @media(max-width:780px){.dashboard-card.span-8,.dashboard-card.span-4{grid-column:span 12}.metric-row{flex-wrap:wrap}.metric{min-width:120px}}
   @media(max-width:560px){
      html,body{width:100%;max-width:100%;overflow-x:hidden}
@@ -517,6 +521,42 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="onboarding" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle"><div class="onboarding-card"><h2 id="onboardingTitle">Добро пожаловать в ИИ-ментор</h2><p>Заполните профиль, чтобы сохранять прогресс и персональный план.</p><form class="onboarding-form" id="onboardingForm"><label>Имя<input id="onboardingName" required maxlength="80" placeholder="Например, Анна"></label><label>Специальность<input id="onboardingSpecialty" maxlength="120" placeholder="Например, Прикладная информатика"></label><label>Курс<select id="onboardingYear"><option value="1">1 курс</option><option value="2">2 курс</option><option value="3">3 курс</option><option value="4">4 курс</option><option value="5">5 курс</option><option value="6">6 курс</option></select></label><div class="onboarding-error" id="onboardingError"></div><button class="btn primary" type="submit">Начать работу</button><button class="onboarding-skip" id="onboardingSkip" type="button">Продолжить без профиля</button></form></div></div>
 
+<div class="modal" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+  <div class="modal-card sm">
+    <div class="modal-head">
+      <div>
+        <h3 id="goalTitle">Новая цель</h3>
+        <p>Добавьте цель, к которой будете двигаться.</p>
+      </div>
+      <button class="modal-close" id="closeGoal" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <form class="goal-form" id="goalForm">
+      <label for="goalTitleInput">Название цели<input id="goalTitleInput" maxlength="120" required placeholder="Например, сдать экзамен на 4"></label>
+      <div class="onboarding-error" id="goalError"></div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelGoal" type="button">Отмена</button>
+        <button class="btn primary" type="submit">Добавить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-card sm">
+    <div class="modal-head">
+      <div>
+        <h3 id="confirmTitle">Подтвердите действие</h3>
+        <p id="confirmText"></p>
+      </div>
+      <button class="modal-close" id="closeConfirm" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="cancelConfirm" type="button">Отмена</button>
+      <button class="btn primary" id="acceptConfirm" type="button">Продолжить</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   "use strict";
@@ -568,11 +608,20 @@
     quickStart: $("#quickStart"),
     onboardingModal: $("#onboardingModal"),
     onboardingForm: $("#onboardingForm"),
+    goalModal: $("#goalModal"),
+    goalForm: $("#goalForm"),
+    goalInput: $("#goalTitleInput"),
+    goalError: $("#goalError"),
+    confirmModal: $("#confirmModal"),
+    confirmTitle: $("#confirmTitle"),
+    confirmText: $("#confirmText"),
+    acceptConfirm: $("#acceptConfirm"),
   };
 
   const USER_KEY = "mentor_user_id";
   const SKIP_KEY = "mentor_onboarding_skipped";
   let userId = Number(localStorage.getItem(USER_KEY)) || null;
+  let confirmAction = null;
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -937,8 +986,66 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       if (els.uploadModal.classList.contains("open")) closeUpload();
+      if (els.goalModal.classList.contains("open")) closeGoalModal();
+      if (els.confirmModal.classList.contains("open")) closeConfirm();
       $("#sidebar").classList.remove("open");
     }
+  });
+
+  // ---------------------------------------------------------------- styled dialogs
+  function openGoalModal() {
+    els.goalError.textContent = "";
+    els.goalInput.value = "";
+    els.goalModal.classList.add("open");
+    setTimeout(() => els.goalInput.focus(), 60);
+  }
+  function closeGoalModal() {
+    els.goalModal.classList.remove("open");
+  }
+  function askConfirm(title, text, action) {
+    els.confirmTitle.textContent = title;
+    els.confirmText.textContent = text;
+    els.acceptConfirm.textContent = "Продолжить";
+    confirmAction = action;
+    els.confirmModal.classList.add("open");
+    setTimeout(() => els.acceptConfirm.focus(), 60);
+  }
+  function closeConfirm() {
+    els.confirmModal.classList.remove("open");
+    confirmAction = null;
+  }
+  els.goalForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const title = els.goalInput.value.trim();
+    if (!title || !userId) return;
+    els.goalError.textContent = "";
+    const submitBtn = els.goalForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    try {
+      await api(`/api/users/${userId}/goals`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      closeGoalModal();
+      toast("Цель добавлена", "ok");
+      loadDashboard();
+    } catch (error) {
+      els.goalError.textContent = error.message;
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+  $("#closeGoal").addEventListener("click", closeGoalModal);
+  $("#cancelGoal").addEventListener("click", closeGoalModal);
+  els.goalModal.addEventListener("click", event => { if (event.target === els.goalModal) closeGoalModal(); });
+  $("#closeConfirm").addEventListener("click", closeConfirm);
+  $("#cancelConfirm").addEventListener("click", closeConfirm);
+  els.confirmModal.addEventListener("click", event => { if (event.target === els.confirmModal) closeConfirm(); });
+  els.acceptConfirm.addEventListener("click", async () => {
+    const action = confirmAction;
+    closeConfirm();
+    if (action) await action();
   });
 
   // ---------------------------------------------------------------- chat
@@ -1033,16 +1140,21 @@
       <div class="dashboard-card span-8"><h3 style="margin:0">Задачи на фокус</h3><div class="task-list">${pending.length ? pending.slice(0,6).map(task => `<div class="task-item"><span>☐</span><div><b>${escapeHtml(task.title)}</b><small>${task.planned_minutes} мин · ${formatDate(task.due_date)}</small></div><button class="btn primary complete-task" data-id="${task.id}">Готово</button></div>`).join("") : `<div class="empty">Все задачи выполнены. Отличная работа!</div>`}</div></div>
       <div class="dashboard-card span-4"><h3 style="margin:0">Достижения</h3><div class="achievement-list">${achievements.length ? achievements.slice(0,4).map(item => `<div class="achievement">🏆 <div><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.description || "")}</span></div></div>`).join("") : `<div class="empty">Выполните первую задачу, чтобы получить достижение</div>`}</div></div>`;
     $$(".complete-task", els.dashboardOutput).forEach(button => button.addEventListener("click", async () => { try { await api(`/api/tasks/${button.dataset.id}/complete`, {method:"POST"}); toast("Задача выполнена · XP начислен", "ok"); loadDashboard(); } catch(error) { toast(error.message, "err"); } }));
-    $("#addGoalBtn")?.addEventListener("click", async () => { const title = prompt("Название цели"); if (!title) return; try { await api(`/api/users/${userId}/goals`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({title})}); toast("Цель добавлена", "ok"); loadDashboard(); } catch(error) { toast(error.message, "err"); } });
+    $("#addGoalBtn")?.addEventListener("click", openGoalModal);
     $("#logoutBtn")?.addEventListener("click", () => {
-      if (!confirm("Сменить профиль на этом устройстве? Локальная сессия будет сброшена.")) return;
-      localStorage.removeItem(USER_KEY);
-      localStorage.removeItem(SKIP_KEY);
-      userId = null;
-      renderProfileEmpty();
-      els.scheduleStatus.textContent = "Сначала завершите вход в профиль.";
-      els.scheduleOutput.innerHTML = "";
-      ensureUser().then(() => { if (userId) { loadDashboard(); loadSchedule(); } });
+      askConfirm(
+        "Сменить профиль?",
+        "Локальная сессия будет сброшена. Затем можно создать другой профиль.",
+        () => {
+          localStorage.removeItem(USER_KEY);
+          localStorage.removeItem(SKIP_KEY);
+          userId = null;
+          renderProfileEmpty();
+          els.scheduleStatus.textContent = "Сначала завершите вход в профиль.";
+          els.scheduleOutput.innerHTML = "";
+          ensureUser().then(() => { if (userId) { loadDashboard(); loadSchedule(); } });
+        }
+      );
     });
   }
   async function loadDashboard() {
@@ -1316,32 +1428,42 @@
   els.scheduleRefreshBtn.addEventListener("click", loadSchedule);
 
   // ---------------------------------------------------------------- demo / reset
-  $("#demoBtn").addEventListener("click", async () => {
-    if (!confirm("Создать демонстрационные документы и переиндексировать базу? Текущий индекс будет заменён.")) return;
-    const button = $("#demoBtn");
-    button.disabled = true;
-    button.textContent = "Готовлю демо…";
-    try {
-      const data = await api("/api/demo", { method: "POST" });
-      toast(`Демо готово: ${data.report.documents} документа, ${data.report.chunks} фрагментов`, "ok");
-      await refreshAll();
-    } catch (error) {
-      toast(error.message, "err");
-    } finally {
-      button.disabled = false;
-      button.textContent = "▶ Попробовать демо";
-    }
+  $("#demoBtn").addEventListener("click", () => {
+    askConfirm(
+      "Загрузить демо?",
+      "Демо-документы заменят текущий индекс.",
+      async () => {
+        const button = $("#demoBtn");
+        button.disabled = true;
+        button.textContent = "Готовлю демо…";
+        try {
+          const data = await api("/api/demo", { method: "POST" });
+          toast(`Демо готово: ${data.report.documents} документа, ${data.report.chunks} фрагментов`, "ok");
+          await refreshAll();
+        } catch (error) {
+          toast(error.message, "err");
+        } finally {
+          button.disabled = false;
+          button.textContent = "▶ Попробовать демо";
+        }
+      }
+    );
   });
 
-  $("#resetBtn").addEventListener("click", async () => {
-    if (!confirm("Удалить индекс? Исходные документы останутся в data/raw.")) return;
-    try {
-      await api("/api/reset", { method: "POST" });
-      toast("Индекс сброшен", "ok");
-      await refreshAll();
-    } catch (error) {
-      toast(error.message, "err");
-    }
+  $("#resetBtn").addEventListener("click", () => {
+    askConfirm(
+      "Сбросить индекс?",
+      "Исходные документы останутся в data/raw.",
+      async () => {
+        try {
+          await api("/api/reset", { method: "POST" });
+          toast("Индекс сброшен", "ok");
+          await refreshAll();
+        } catch (error) {
+          toast(error.message, "err");
+        }
+      }
+    );
   });
 
   $("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
