@@ -1346,7 +1346,9 @@
   }
 
   function dayCapacity(day, dateStr, settings = getPlanSettings()) {
-    return Math.max(30, Math.round(settings.hours * 60) - dayOccupiedMinutes(day, dateStr, settings));
+    // «Часов в день» — это нагрузка на самостоятельные задачи.
+    // Занятия и блоки «вне учёбы» показываются в расписании дня отдельно.
+    return Math.max(30, Math.round(Number(settings.hours || 2) * 60));
   }
 
   function readWeek() {
@@ -1458,26 +1460,39 @@
         .filter(Boolean);
       const load = dayTasks.reduce((sum, task) => sum + (Number(task.planned_minutes) || 30), 0);
       const capacity = dayCapacity(day, dateStr, settings);
-      const hasAny = lessons.length || busy.length || dayTasks.length;
 
-      const lessonsHtml = lessons.map((item) => `
-        <div class="week-lesson">
-          <div class="week-lesson__top">
-            <span class="week-lesson__time">${escapeHtml(item.start_time || '')}–${escapeHtml(item.end_time || '')}</span>
-            <button type="button" class="week-item__del" data-del-schedule="${item.id}" aria-label="Удалить занятие" title="Удалить занятие">×</button>
+      const timeline = [
+        ...lessons.map((item) => ({ kind: 'lesson', start: item.start_time || '', end: item.end_time || '', item })),
+        ...busy.map((block) => ({ kind: 'busy', start: block.start || '', end: block.end || '', item: block })),
+      ].sort((a, b) => (timeToMinutes(a.start) - timeToMinutes(b.start)) || (timeToMinutes(a.end) - timeToMinutes(b.end)));
+
+      const timelineHtml = timeline.map((entry) => {
+        if (entry.kind === 'lesson') {
+          const item = entry.item;
+          return `
+            <div class="week-lesson">
+              <div class="week-lesson__top">
+                <span class="week-lesson__time">${escapeHtml(item.start_time || '')}–${escapeHtml(item.end_time || '')}</span>
+                <button type="button" class="week-item__del" data-del-schedule="${item.id}" aria-label="Удалить занятие" title="Удалить занятие">×</button>
+              </div>
+              <div class="week-lesson__title">${escapeHtml(item.subject || 'Занятие')}</div>
+              <div class="week-lesson__meta">${escapeHtml(item.lesson_type || 'Занятие')}${item.room ? ` · ауд. ${escapeHtml(item.room)}` : ''}</div>
+            </div>
+          `;
+        }
+        const block = entry.item;
+        return `
+          <div class="week-busy-item">
+            <div class="week-busy-item__top">
+              <span class="week-busy-item__time">${escapeHtml(block.start)}–${escapeHtml(block.end)}</span>
+              <button type="button" class="week-item__del" data-del-busy="${escapeHtml(block.id)}" aria-label="Удалить блок" title="Удалить блок">×</button>
+            </div>
+            <div class="week-busy-item__title">${escapeHtml(block.title)}</div>
           </div>
-          <div class="week-lesson__title">${escapeHtml(item.subject || 'Занятие')}</div>
-          <div class="week-lesson__meta">${escapeHtml(item.lesson_type || 'Занятие')}${item.room ? ` · ауд. ${escapeHtml(item.room)}` : ''}</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
-      const busyHtml = busy.map((block) => `
-        <div class="week-busy-item">
-          <span class="week-busy-item__time">${escapeHtml(block.start)}–${escapeHtml(block.end)}</span>
-          <span class="week-busy-item__title">${escapeHtml(block.title)}</span>
-          <button type="button" class="week-item__del" data-del-busy="${escapeHtml(block.id)}" aria-label="Удалить блок" title="Удалить блок">×</button>
-        </div>
-      `).join('');
+      const hasAny = timeline.length || dayTasks.length;
 
       const tasksHtml = dayTasks.map((task) => {
         const done = task.status === 'completed';
@@ -1501,8 +1516,7 @@
             <span class="week-day__load">${isRest ? '—' : `${load}/${capacity} мин`}</span>
           </div>
           <div class="week-day__body">
-            ${lessons.length ? `<div class="week-day__label">Занятия</div>${lessonsHtml}` : ''}
-            ${busy.length ? `<div class="week-day__label">Вне учёбы</div>${busyHtml}` : ''}
+            ${timeline.length ? `<div class="week-day__label">Расписание</div>${timelineHtml}` : ''}
             ${dayTasks.length ? `<div class="week-day__label">Задачи</div>${tasksHtml}` : ''}
             ${!hasAny ? '<div class="week-day__empty">свободно</div>' : ''}
           </div>
@@ -1523,9 +1537,9 @@
       notes.push('Нажмите «Собрать неделю», чтобы распределить задачи по дням.');
     }
     if ((state.schedule || []).length || (settings.blocks || []).length) {
-      notes.push('Занятия и блоки «вне учёбы» уже вычтены из свободных часов дня.');
+      notes.push('Занятия и дела «вне учёбы» показаны в расписании дней по времени.');
     } else {
-      notes.push('Импортируйте .ics или добавьте занятие — пары появятся в днях недели и будут учтены в нагрузке.');
+      notes.push('Импортируйте .ics или добавьте занятие — пары и дела «вне учёбы» появятся в расписании дней.');
     }
     const note = $('#weekNote');
     if (note) note.textContent = notes.join(' ');

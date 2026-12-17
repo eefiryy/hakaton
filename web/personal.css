@@ -151,8 +151,11 @@
 
 .week-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(150px, 1fr));
   gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  align-items: start;
 }
 
 .week-empty {
@@ -726,31 +729,35 @@ button.week-task__done:hover {
 }
 
 .week-busy-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 6px 8px;
+  padding: 7px 8px;
   background: #FFF8EC;
   border: 1px solid #F2E2C9;
   border-left: 3px solid #E0B264;
   border-radius: 9px;
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.35;
+}
+
+.week-busy-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
 }
 
 .week-busy-item__time {
   color: #9A6B1F;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .week-busy-item__title {
-  flex: 1;
-  min-width: 0;
+  margin-top: 2px;
   color: var(--ink);
   font-weight: 600;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .week-item__del {
@@ -1109,7 +1116,7 @@ button.week-task__done:hover {
 
 @media (max-width: 1240px) {
   .week-grid {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(7, minmax(150px, 1fr));
   }
 }
 
