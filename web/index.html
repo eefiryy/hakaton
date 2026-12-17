@@ -286,6 +286,17 @@
   .goal-form{display:grid;gap:7px}
   .goal-form label{font-size:12px;font-weight:700;color:#374151}
   .goal-form input{display:block;width:100%;margin-top:5px;border:1px solid #dbe3f0;border-radius:10px;padding:10px;background:#fbfcff}
+  .skeleton{position:relative;overflow:hidden;background:#e8edf5;border-radius:10px;min-height:12px}
+  .skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shimmer 1.3s infinite}
+  @keyframes shimmer{to{transform:translateX(100%)}}
+  .skeleton-stack{display:flex;flex-direction:column;gap:9px}
+  .retry-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .retry-row .btn{padding:7px 11px;font-size:12px}
+  .plan-actions{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .plan-actions h4{margin:0 0 4px;font-size:13px}
+  .plan-actions p{margin:0 0 10px;font-size:12px;color:var(--muted)}
+  .plan-task-list{display:flex;flex-wrap:wrap;gap:7px}
+  .plan-task-list .btn{padding:7px 10px;font-size:12px}
   @media(max-width:780px){.dashboard-card.span-8,.dashboard-card.span-4{grid-column:span 12}.metric-row{flex-wrap:wrap}.metric{min-width:120px}}
   @media(max-width:560px){
      html,body{width:100%;max-width:100%;overflow-x:hidden}
@@ -382,7 +393,10 @@
 
     <section class="panel" id="panel-dashboard">
       <div class="tool-head"><h2>Мой профиль</h2><p>Цели, задачи и прогресс обучения в одном месте.</p></div>
-      <div class="dashboard-grid" id="dashboardOutput"><div class="tool-empty">Загружаю профиль…</div></div>
+      <div class="dashboard-grid" id="dashboardOutput">
+        <div class="dashboard-card span-8"><div class="skeleton-stack"><div class="skeleton" style="width:42%;height:24px"></div><div class="skeleton" style="width:62%;height:13px"></div><div class="skeleton" style="width:100%;height:9px;margin-top:8px"></div></div></div>
+        <div class="dashboard-card span-4"><div class="skeleton-stack"><div class="skeleton" style="width:50%;height:20px"></div><div class="skeleton" style="height:38px"></div><div class="skeleton" style="height:38px"></div></div></div>
+      </div>
     </section>
 
     <section class="panel active" id="panel-chat">
@@ -891,8 +905,24 @@
     }
   }
 
+  function loadingBlock(widths) {
+    return `<div class="skeleton-stack">${(widths || ["60%", "40%"]).map(width => `<div class="skeleton" style="width:${width};height:12px"></div>`).join("")}</div>`;
+  }
+  function errorBlock(message, label = "Повторить") {
+    return `<div class="tool-empty retry-row"><span>${escapeHtml(message)}</span><button class="btn" type="button" data-retry>${escapeHtml(label)}</button></div>`;
+  }
+  function bindRetry(root, fn) {
+    const button = root && root.querySelector("[data-retry]");
+    if (button) button.addEventListener("click", fn);
+  }
+
   function renderStats(stats) {
     state.stats = stats;
+    els.status.removeAttribute("title");
+    els.status.removeAttribute("role");
+    els.status.removeAttribute("tabindex");
+    els.status.onclick = null;
+    els.status.onkeydown = null;
     if (els.quickStart) els.quickStart.hidden = Boolean(stats.ready);
     els.statChunks.textContent = stats.chunks ?? 0;
     els.statDocs.textContent = stats.documents ?? 0;
@@ -931,6 +961,11 @@
     } catch (error) {
       els.status.className = "badge err";
       els.status.innerHTML = `<span class="dot"></span> Ошибка`;
+      els.status.title = "Нажмите, чтобы повторить";
+      els.status.setAttribute("role", "button");
+      els.status.tabIndex = 0;
+      els.status.onclick = () => loadStats();
+      els.status.onkeydown = event => { if (event.key === "Enter" || event.key === " ") loadStats(); };
       toast(error.message, "err");
     }
   }
@@ -945,7 +980,8 @@
       renderDisciplines();
       updateFilterRow();
     } catch (error) {
-      console.warn(error);
+      els.disciplineList.innerHTML = errorBlock("Не удалось загрузить дисциплины.");
+      bindRetry(els.disciplineList, loadDisciplines);
     }
   }
 
@@ -1082,7 +1118,7 @@
     if (!state.stats || !state.stats.ready) { toast("Сначала добавьте документ или нажмите «Попробовать демо»", "warn"); return; }
     button.disabled = true;
     button.textContent = "Строю…";
-    els.planOutput.innerHTML = `<div class="tool-empty"><span class="spinner" style="display:inline-block;vertical-align:-3px;margin-right:7px"></span>Подбираю темы из рабочей программы…</div>`;
+    els.planOutput.innerHTML = `<div class="answer-card">${loadingBlock(["55%", "82%", "70%", "76%"])}</div>`;
     try {
       const data = await api("/api/plan", {
         method: "POST",
@@ -1093,8 +1129,10 @@
         }),
       });
       els.planOutput.innerHTML = answerHtml(data);
+      renderPlanActions(data.answer);
     } catch (error) {
-      els.planOutput.innerHTML = `<div class="tool-empty">Не удалось построить план: ${escapeHtml(error.message)}</div>`;
+      els.planOutput.innerHTML = errorBlock("Не удалось построить план.");
+      bindRetry(els.planOutput, () => $("#planBtn").click());
       toast(error.message, "err");
     } finally {
       button.disabled = false;
@@ -1102,13 +1140,60 @@
     }
   });
 
+  function renderPlanActions(answer) {
+    const rows = [];
+    String(answer || "").split("\n").forEach(line => {
+      const cells = line.split("|").map(part => part.trim());
+      if (cells.length < 5 || !/^\d+$/.test(cells[1])) return;
+      rows.push({ day: Number(cells[1]), topic: cells[2] || "Тема", task: cells[3] || "" });
+    });
+    if (!rows.length) return;
+    els.planOutput.insertAdjacentHTML("beforeend", `
+      <div class="plan-actions">
+        <h4>Перенести в задачи</h4>
+        <p>Пункты появятся в профиле и начнут приносить XP после выполнения.</p>
+        <div class="plan-task-list">
+          ${rows.map((row, index) => {
+            const short = row.topic.length > 42 ? row.topic.slice(0, 42) + "…" : row.topic;
+            return `<button type="button" class="btn" data-plan-task="${index}">День ${row.day}: ${escapeHtml(short)}</button>`;
+          }).join("")}
+        </div>
+      </div>`);
+    $$("[data-plan-task]", els.planOutput).forEach(button => {
+      button.addEventListener("click", async () => {
+        if (button.disabled) return;
+        if (!userId) { toast("Сначала создайте профиль студента", "warn"); return; }
+        const row = rows[Number(button.dataset.planTask)];
+        button.disabled = true;
+        button.textContent = `День ${row.day}: в плане ✓`;
+        try {
+          await api(`/api/users/${userId}/tasks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: `День ${row.day}: ${row.topic}`.slice(0, 200),
+              description: row.task,
+              planned_minutes: 30,
+            }),
+          });
+          toast("Задача добавлена в профиль", "ok");
+          loadDashboard();
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = `День ${row.day}: ${row.topic.slice(0, 42)}…`;
+          toast(error.message, "err");
+        }
+      });
+    });
+  }
+
   // ---------------------------------------------------------------- quiz
   $("#quizBtn").addEventListener("click", async () => {
     const button = $("#quizBtn");
     if (!state.stats || !state.stats.ready) { toast("Сначала добавьте документ или нажмите «Попробовать демо»", "warn"); return; }
     button.disabled = true;
     button.textContent = "Собираю…";
-    els.quizOutput.innerHTML = `<div class="tool-empty"><span class="spinner" style="display:inline-block;vertical-align:-3px;margin-right:7px"></span>Составляю вопросы по материалам…</div>`;
+    els.quizOutput.innerHTML = `<div class="answer-card">${loadingBlock(["58%", "80%", "66%"])}</div>`;
     try {
       const data = await api("/api/quiz", {
         method: "POST",
@@ -1121,7 +1206,8 @@
       });
       els.quizOutput.innerHTML = answerHtml(data);
     } catch (error) {
-      els.quizOutput.innerHTML = `<div class="tool-empty">Не удалось собрать проверочную: ${escapeHtml(error.message)}</div>`;
+      els.quizOutput.innerHTML = errorBlock("Не удалось собрать проверочную.");
+      bindRetry(els.quizOutput, () => $("#quizBtn").click());
       toast(error.message, "err");
     } finally {
       button.disabled = false;
@@ -1159,7 +1245,14 @@
   }
   async function loadDashboard() {
     if (!userId) return;
-    try { const [user, goals, tasks, progress] = await Promise.all([api(`/api/users/${userId}`), api(`/api/users/${userId}/goals`), api(`/api/users/${userId}/tasks`), api(`/api/users/${userId}/progress`)]); renderDashboard(user, goals.items || [], tasks.items || [], progress); } catch(error) { toast(error.message, "err"); }
+    try {
+      const [user, goals, tasks, progress] = await Promise.all([api(`/api/users/${userId}`), api(`/api/users/${userId}/goals`), api(`/api/users/${userId}/tasks`), api(`/api/users/${userId}/progress`)]);
+      renderDashboard(user, goals.items || [], tasks.items || [], progress);
+    } catch (error) {
+      els.dashboardOutput.innerHTML = errorBlock("Не удалось загрузить профиль.");
+      bindRetry(els.dashboardOutput, loadDashboard);
+      toast(error.message, "err");
+    }
   }
   function renderProfileEmpty() {
     els.dashboardOutput.innerHTML = '<div class="tool-empty" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px">Профиль не создан. Заполните короткую форму, чтобы сохранять цели и прогресс.<button class="btn primary" id="createProfileBtn" type="button">Создать профиль</button></div>';
@@ -1331,8 +1424,8 @@
   }
 
   async function loadSchedule() {
-    els.scheduleStatus.textContent = "Загружаю расписание…";
-    els.scheduleOutput.innerHTML = "";
+    els.scheduleStatus.innerHTML = loadingBlock(["40%"]);
+    els.scheduleOutput.innerHTML = `<div class="answer-card">${loadingBlock(["55%", "80%", "45%"])}</div>`;
 
     try {
       if (!userId) {
@@ -1372,7 +1465,9 @@
       }).join("");
 
     } catch (error) {
-      els.scheduleStatus.textContent = `Не удалось загрузить расписание: ${error.message}`;
+      els.scheduleStatus.innerHTML = errorBlock("Не удалось загрузить расписание.");
+      bindRetry(els.scheduleStatus, loadSchedule);
+      els.scheduleOutput.innerHTML = "";
     }
   }
 
